@@ -195,3 +195,11 @@
  #mprint ol{list-style:none;padding:0}#mprint li{margin:4px 0 26px}#mprint li span{font-weight:700}
  #mprint .pkey{break-before:page}#mprint .pkey h4{margin:8px 0 2px;font:800 10pt Inter,sans-serif}#mprint .pkey p{margin:2px 0}
 }
+/* Drag the roots, Read the scope (13 Dec 2026) */
+.rtw svg,.rts-svg{width:100%;max-width:560px;height:auto;display:block;margin:6px auto 0}
+.rts{display:flex;align-items:center;gap:12px;margin:8px 0}
+.rts input{flex:1;accent-color:var(--acc);height:44px}
+.rts b{font:800 16px Inter,system-ui,sans-serif;min-width:96px;text-align:right;font-variant-numeric:tabular-nums}
+.scw{touch-action:none;user-select:none;-webkit-user-select:none}
+.scw .rd{display:flex;flex-wrap:wrap;gap:4px 14px;font:700 13px Inter,system-ui,sans-serif;margin:4px 0}
+.scw .rd i{font-style:normal;color:#fff;background:var(--acc);padding:0 5px;margin-right:5px}

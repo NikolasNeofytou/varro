@@ -315,6 +315,14 @@ a.next{display:flex;align-items:center;justify-content:center;text-decoration:no
  #mprint ol{list-style:none;padding:0}#mprint li{margin:4px 0 26px}#mprint li span{font-weight:700}
  #mprint .pkey{break-before:page}#mprint .pkey h4{margin:8px 0 2px;font:800 10pt Inter,sans-serif}#mprint .pkey p{margin:2px 0}
 }
+/* Drag the roots, Read the scope (13 Dec 2026) */
+.rtw svg,.rts-svg{width:100%;max-width:560px;height:auto;display:block;margin:6px auto 0}
+.rts{display:flex;align-items:center;gap:12px;margin:8px 0}
+.rts input{flex:1;accent-color:var(--acc);height:44px}
+.rts b{font:800 16px Inter,system-ui,sans-serif;min-width:96px;text-align:right;font-variant-numeric:tabular-nums}
+.scw{touch-action:none;user-select:none;-webkit-user-select:none}
+.scw .rd{display:flex;flex-wrap:wrap;gap:4px 14px;font:700 13px Inter,system-ui,sans-serif;margin:4px 0}
+.scw .rd i{font-style:normal;color:#fff;background:var(--acc);padding:0 5px;margin-right:5px}
 
 :root{  }
 </style></head><body>
@@ -1020,6 +1028,10 @@ function run(p, s, P) {
    swap: {panels: [[id, chip]], items: [[id, x, y, w, h]], opts: {id: [stand-in, ...]}, right: {panel: {id: stand-in}},
           miss: {panel: {stand-in: [gap, note]}}, draw: (panel, {id: stand-in}) => SVG}
         Swap the parts: for each instant, tap each L or C until it shows its stand-in (wire, open, source)
+   roots: {L, C (H, F), series, lo, hi, R0 (Ω), goal: {kind: 'crit'} | {kind: 'wd', v} | {kind: 'over'|'under'}, gap}
+        Drag the roots: a slider on R moves s1, s2 on the s-plane and redraws the response; make it meet the goal
+   scope: {f(t), T, lo, hi, lab, tu} on a num step: a plotted trace with two draggable cursors that read t and x,
+        then type the value asked
    With LAB.prefix set, a typed number also needs its unit prefix (µ m · k), and right digits with the wrong prefix
    are named as that slip (gap 'prefix').
    ansHTML(st) gives the answer area; ansBind(st, onMiss(gap), onRight(clean)) wires it. Two misses on a typed or
@@ -1162,11 +1174,65 @@ function curveSVG(C, u) { // u = {x0, xf, tau} the student's guesses; null parts
   s += `<circle class="hdl" data-h="tau" cx="${N1(X(u.tau))}" cy="${N1(yt)}" r="12" fill="#fff" stroke="${'#1F4FE0'}" stroke-width="2.4"/>` + txt(X(u.tau), y + h + 30, 'τ = ' + f3(u.tau), { size: 11, c: '#1F4FE0' });
   return { s: `<svg class="crv" viewBox="0 0 ${W} ${H + 18}" role="img" aria-label="Drag the start, the end and the time constant">${s}</svg>`, X, Y, x, y, w, h, W, H };
 }
+/* ---- second order: α, ω0, ωd, roots; the s-plane with its two roots, and the response from x(0) = 1, x'(0) = 0 ---- */
+function rlcOf(Q, R) {
+  const a = Q.series ? R / (2 * Q.L) : 1 / (2 * R * Q.C), w0 = 1 / Math.sqrt(Q.L * Q.C), d = a * a - w0 * w0;
+  return { a, w0, wd: d < 0 ? Math.sqrt(-d) : 0, s1: d >= 0 ? -a + Math.sqrt(d) : -a, s2: d >= 0 ? -a - Math.sqrt(d) : -a, cplx: d < 0 };
+}
+function rlcX(r) {
+  const { a, w0, wd, s1, s2 } = r;
+  if (Math.abs(a - w0) <= 1e-9 * w0 || (!r.cplx && Math.abs(s1 - s2) < 1e-6 * w0)) return (t) => (1 + a * t) * Math.exp(-a * t);
+  if (r.cplx) return (t) => Math.exp(-a * t) * (Math.cos(wd * t) + (a / wd) * Math.sin(wd * t));
+  return (t) => (s2 * Math.exp(s1 * t) - s1 * Math.exp(s2 * t)) / (s2 - s1);
+}
+function rootsSVG(Q, R, show) {
+  const r = rlcOf(Q, R), w0 = r.w0, M = 2.4 * w0;
+  const W = 360, H = 200, cx = 168, cy = 92, sc = 150 / M; // s-plane on the left, origin at (cx, cy)
+  const X = (re) => Math.max(14, cx + re * sc), Y = (im) => cy - im * sc;
+  let s = line(14, cy, cx + 10, cy, { c: '#9A9A9A' }) + line(cx, 14, cx, 170, { c: '#9A9A9A' });
+  s += txt(cx + 6, 22, 'jω', { a: 'start', size: 11, c: '#777', it: true }) + txt(18, cy - 6, 'σ', { a: 'start', size: 11, c: '#777', it: true });
+  s += `<circle cx="${cx}" cy="${cy}" r="${N1(w0 * sc)}" fill="none" stroke="#C9C9C9" stroke-dasharray="3 3"/>` + txt(cx - w0 * sc, cy + 14, '−ω₀', { size: 10, c: '#777' });
+  const bead = (re, im) => { const off = re * sc + cx < 14; return `<circle cx="${N1(X(re))}" cy="${N1(Y(im))}" r="7" fill="url(#gbeadOn)" filter="url(#gsh)"/>` + (off ? txt(X(re) + 10, Y(im) - 8, '◀ far left', { a: 'start', size: 10, c: '#1F4FE0' }) : ''); };
+  s += r.cplx ? bead(-r.a, r.wd) + bead(-r.a, -r.wd) : bead(r.s1, 0) + bead(r.s2, 0);
+  const cs = r.cplx ? 'underdamped' : Math.abs(r.a - r.w0) <= 0.04 * r.w0 ? 'critically damped' : 'overdamped';
+  if (show) s += txt(cx - 80, 188, cs, { size: 12, c: '#1F4FE0' });
+  // response on the right
+  const gx0 = 200, gw = 150, gy0 = 30, gh = 110, T = 9 / w0, f = rlcX(r);
+  s += line(gx0, gy0, gx0, gy0 + gh, { w: 1 }) + line(gx0, gy0 + gh * 0.62, gx0 + gw, gy0 + gh * 0.62, { w: 1, c: '#9A9A9A' });
+  let d = ''; for (let k = 0; k <= 120; k++) { const t = (T * k) / 120, v = clamp(f(t), -0.7, 1.05); d += (k ? 'L' : 'M') + N1(gx0 + (gw * k) / 120) + ' ' + N1(gy0 + gh * 0.62 - v * gh * 0.55); }
+  s += `<path d="${d}" fill="none" stroke="#111" stroke-width="2.2"/>` + txt(gx0 + 4, gy0 - 6, 'x(t)', { a: 'start', size: 11, it: true }) + txt(gx0 + gw, gy0 + gh + 14, 't', { a: 'end', size: 11, c: '#777', it: true });
+  return `<svg class="rts-svg" viewBox="0 0 ${W} ${H}" role="img" aria-label="The two roots on the s-plane and the response they give">${s}</svg>`;
+}
+/* ---- the scope: a trace and two cursors ---- */
+function scopeBind(P) {
+  const wrap = app.querySelector('.scw'); if (!wrap) return;
+  const W = 360, H = 220, x = 44, y = 14, w = 300, h = 168, X = (t) => x + (t / P.T) * w, Y = (v) => y + h - ((v - P.lo) / (P.hi - P.lo)) * h;
+  const c = [P.T * 0.2, P.T * 0.5]; let drag = -1;
+  const step = P.T / 400, tu = P.tu || 'ms', vu = P.u || '';
+  const draw = () => {
+    let s = '';
+    for (let k = 0; k <= 10; k++) { const t = (P.T * k) / 10; s += line(X(t), y, X(t), y + h, { c: k % 5 ? '#EFEFEF' : '#E0E0E0' }) + (k % 2 ? '' : txt(X(t), y + h + 14, f3(t), { size: 10, c: '#777' })); }
+    for (let k = 0; k <= 8; k++) { const v = P.lo + ((P.hi - P.lo) * k) / 8; s += line(x, Y(v), x + w, Y(v), { c: '#EFEFEF' }) + (k % 2 ? '' : txt(x - 5, Y(v) + 4, f3(v), { a: 'end', size: 10, c: '#777' })); }
+    if (P.lo < 0 && P.hi > 0) s += line(x, Y(0), x + w, Y(0), { c: '#9A9A9A' });
+    let d = ''; for (let k = 0; k <= 400; k++) { const t = (P.T * k) / 400; d += (k ? 'L' : 'M') + N1(X(t)) + ' ' + N1(Y(clamp(P.f(t), P.lo, P.hi))); }
+    s += `<path d="${d}" fill="none" stroke="#111" stroke-width="2"/>` + txt(x + 4, y + 12, P.lab || '', { a: 'start', size: 12, it: true }) + txt(x + w, y + h + 28, 't (' + tu + ')', { a: 'end', size: 11, c: '#777', it: true });
+    c.forEach((t, j) => { const v = P.f(t); s += line(X(t), y, X(t), y + h, { c: '#1F4FE0', w: 1.6, dash: j ? '5 3' : '' }) + `<circle cx="${N1(X(t))}" cy="${N1(Y(clamp(v, P.lo, P.hi)))}" r="4.5" fill="#1F4FE0"/><rect class="hdl" data-c="${j}" x="${N1(X(t) - 14)}" y="${N1(y + h - 10)}" width="28" height="22" fill="url(#gbeadOn)" filter="url(#gsh)"/>` + txt(X(t), y + h + 5, j ? '2' : '1', { size: 11, c: '#fff' }); });
+    const rd = c.map((t, j) => `<span><i>${j + 1}</i>t = ${f3(t)} ${tu}, ${f3(P.f(t))} ${vu}</span>`).join('') + `<span><i>Δt</i>${f3(Math.abs(c[1] - c[0]))} ${tu}</span>`;
+    wrap.innerHTML = `<svg class="crv" viewBox="0 0 ${W} ${H + 18}" role="img" aria-label="A recorded trace with two cursors">${s}</svg><div class="rd">${rd}</div>`;
+  };
+  draw();
+  const pt = (e) => { const el = wrap.querySelector('svg'), r = el.getBoundingClientRect(); return ((e.clientX - r.left) / r.width) * W; };
+  wrap.addEventListener('pointerdown', (e) => { const hd = e.target.closest('[data-c]'); if (!hd) { const px = pt(e); drag = Math.abs(px - X(c[0])) < Math.abs(px - X(c[1])) ? 0 : 1; } else drag = +hd.dataset.c; wrap.setPointerCapture(e.pointerId); e.preventDefault(); c[drag] = clamp(Math.round(((pt(e) - x) / w) * P.T / step) * step, 0, P.T); draw(); });
+  wrap.addEventListener('pointermove', (e) => { if (drag < 0) return; c[drag] = clamp(Math.round(((pt(e) - x) / w) * P.T / step) * step, 0, P.T); draw(); });
+  const up = () => (drag = -1); wrap.addEventListener('pointerup', up); wrap.addEventListener('pointercancel', up);
+}
 /* a truth table (or any table): fixed columns shown, one column to fill. grid = {head:[...], rows:[[...]], col: label, ans:[...], vals?} */
 const gridHTML = (G) => `<div class="ttw"><table class="tt"><thead><tr>${G.head.map((h) => `<th>${h}</th>`).join('')}<th class="cur">${G.col}</th></tr></thead><tbody>${G.rows.map((r, i) => `<tr>${r.map((c) => `<td>${c}</td>`).join('')}<td class="cur"><button type="button" data-r="${i}" aria-label="Row ${i + 1}"></button></td></tr>`).join('')}</tbody></table></div>`;
 const sheetHTML = (items, w) => `<div class="fsheet${w ? ' w' : ''}" role="group" aria-label="Method sheet">${(items || LAB.sheet).map(([id, t]) => `<button type="button" data-s="${id}">${t}</button>`).join('')}</div>`;
 const kindOf = (st) => window.KINDS && Object.keys(window.KINDS).find((k) => st[k]);
 function ansHTML(st) {
+  if (st.scope && !st._in) return `<div class="scw"></div><p class="hint">Drag the two cursors along the trace; read t and the value under each.</p>` + ansHTML({ ...st, _in: 1 });
+  if (st.roots) return `<div class="rtw"></div><div class="rts"><input type="range" min="0" max="1000" step="1" aria-label="Resistance"><b class="rtv"></b></div><button type="button" class="chkc">Check</button><div class="fb" id="fb" role="status" aria-live="polite"></div>`;
   const KD = kindOf(st); if (KD) return KINDS[KD].html(st) + '<div class="fb" id="fb" role="status" aria-live="polite"></div>';
   if (st.slip) return `<ol class="slipl">${st.slip.lines.map((l, j) => `<li><button type="button" data-j="${j}">${l}</button></li>`).join('')}</ol><div class="fb" id="fb" role="status" aria-live="polite"></div>`;
   if (st.pick) return `<p class="hint">Tap it on your method sheet.</p>${sheetHTML(st.pick.items)}<div class="fb" id="fb" role="status" aria-live="polite"></div>`;
@@ -1187,6 +1253,7 @@ function ansHTML(st) {
 function ansBind(st, onMiss, onRight) {
   const fb = () => document.getElementById('fb');
   let tries = 0, over = false;
+  if (st.scope) scopeBind(st.scope);
   if (st.why && st.use && LAB.sheet.length) { const inner = onRight; onRight = (clean) => sayWhy(st, onMiss, () => inner(clean)); }
   const ok = (msg) => { if (over) return; over = true; window.LAB_SOLVE = null; fb().className = 'fb ok'; fb().innerHTML = msg + ' ' + st.w; onRight(tries === 0); };
   const no = (gap, note) => { tries++; onMiss(gap || st.gap); const g = gap && LAB.gaps[gap] ? `<span class="gtag">${LAB.gaps[gap].name}</span> ` : ''; fb().className = 'fb no'; fb().innerHTML = '✗ ' + g + (note || 'Not yet.'); };
@@ -1318,6 +1385,28 @@ function ansBind(st, onMiss, onRight) {
     }));
     window.LAB_SOLVE = () => app.querySelector('[data-hot][data-c="1"]').dispatchEvent(new Event('click'));
     window.LAB_WRONG = () => { const w = app.querySelector('[data-hot][data-c="0"]:not(.wrong)'); if (w) w.dispatchEvent(new Event('click')); };
+    return;
+  }
+  if (st.roots) {
+    const Q = st.roots, wrap = app.querySelector('.rtw'), sl = app.querySelector('.rts input'), rv = app.querySelector('.rtv'), btn = app.querySelector('.chkc');
+    const Rof = (k) => Q.lo + (k / 1000) * (Q.hi - Q.lo), kof = (R) => Math.round((1000 * (R - Q.lo)) / (Q.hi - Q.lo));
+    let R = Q.R0 === undefined ? (Q.lo + Q.hi) / 2 : Q.R0; sl.value = kof(R);
+    const draw = (show) => { wrap.innerHTML = rootsSVG(Q, R, show); rv.textContent = `R = ${f3(R)} Ω`; };
+    draw(false);
+    sl.oninput = () => { if (over) return; R = Rof(+sl.value); draw(false); };
+    const meets = (R) => { const r = rlcOf(Q, R); const g = Q.goal; return g.kind === 'crit' ? Math.abs(r.a - r.w0) <= 0.04 * r.w0 : g.kind === 'wd' ? r.a < r.w0 && Math.abs(r.wd - g.v) <= 0.04 * g.v : g.kind === 'over' ? r.a > 1.04 * r.w0 : r.a < 0.96 * r.w0; };
+    const target = () => { const g = Q.goal, w0 = 1 / Math.sqrt(Q.L * Q.C); const a = g.kind === 'crit' ? w0 : g.kind === 'wd' ? Math.sqrt(Math.max(0, w0 * w0 - g.v * g.v)) : g.kind === 'over' ? 1.6 * w0 : 0.4 * w0; return Q.series ? 2 * Q.L * a : 1 / (2 * a * Q.C); };
+    const check = () => {
+      if (over) return;
+      if (meets(R)) { draw(true); btn.disabled = true; sl.disabled = true; return ok('✓ Right.'); }
+      const r = rlcOf(Q, R), g = Q.goal;
+      const hint = g.kind === 'crit' ? (r.a < r.w0 ? 'The roots are still a complex pair: it rings. Make α bigger.' : 'The roots are split on the real axis: overdamped. Make α smaller.') : g.kind === 'wd' ? (r.a >= r.w0 ? 'No ringing at all: the roots must leave the real axis first.' : `ω_d is now ${f3(r.wd)} rad/s.`) : 'Not that case yet.';
+      no(Q.gap || st.gap, hint + (Q.series ? ' In series, α = R/2L grows with R.' : ' In parallel, α = 1/2RC shrinks as R grows.'));
+      if (tries >= 2 && !over) { R = target(); sl.value = kof(R); draw(true); btn.disabled = true; sl.disabled = true; over = true; window.LAB_SOLVE = null; fb().innerHTML += ` Here it is: R = ${f3(R)} Ω. ${st.w}`; onRight(false); }
+    };
+    btn.onclick = check;
+    window.LAB_SOLVE = () => { R = target(); sl.value = kof(R); draw(false); check(); };
+    window.LAB_WRONG = () => { R = Q.series ? Q.lo : Q.hi; sl.value = kof(R); draw(false); if (!meets(R)) check(); };
     return;
   }
   if (st.pol) {

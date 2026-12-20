@@ -1,0 +1,224 @@
+/* Countdown planner (Dec 2026): each course's final date becomes a few study tasks a day (3 by default), dealt out so
+   the course whose final is nearest, with the most left to do, gets the most slots. Everything stays on the device
+   (localStorage 'stoa:plan'); nothing is sent anywhere.
+   - window.VPLAN.mini(el, base): the "Today" block on the home page (base = path from the page to the site root, '' there).
+   - window.VPLAN.page(root, base): the whole planner on plan/ (dates, today, the days to come).
+   A task ticks itself when its lab records a finished activity today (the site's 'stoa:due' store, or the PHYS-150
+   mock's results); it can always be ticked by hand. Today's tasks are fixed once dealt, so ticking one off never
+   pulls a new one in; whatever is left over rolls into the next days. Add ?today=YYYY-MM-DD to try another day. */
+(() => {
+  const K = 'stoa:plan', DAY = 864e5;
+  /* ---- the courses: final date (from the UNIC portal; null = not out yet, the student sets it), the hub, and the
+     tasks in study order: [id, title, what to do, link from the site root, how it ticks itself] ---- */
+  const C = [
+    { c: 'ece-100', name: 'Circuits', date: '2027-01-13', time: '08:30', hub: 'ece-100/', review: 'Exam P2, new numbers', rhref: 'ece-100/#rl-w4', t: [
+      ['hodos-dc', 'Nodal and mesh', 'Hodos, Q1 to Q4', 'ece-100/hodos/', null],
+      ['hodos-th', 'Thévenin, dependent sources', 'Hodos, Q5 and Q6', 'ece-100/hodos/', null],
+      ['rl-rise', 'RL: the current rises', 'Watch, predict, your turn', 'ece-100/#rl-w0', 'ece-100/labs/rl-lab.html#rise'],
+      ['rl-decay', 'RL: the switch opens', 'Watch, predict, your turn', 'ece-100/#rl-w1', 'ece-100/labs/rl-lab.html#decay'],
+      ['rl-tau', 'What τ does', 'Watch, predict, your turn', 'ece-100/#rl-w2', 'ece-100/labs/rl-lab.html#tau'],
+      ['rl-twice', 'Two switchings', 'Watch, predict, your turn', 'ece-100/#rl-w3', 'ece-100/labs/rl-lab.html#twice'],
+      ['rl-p2', 'Exam problem P2', 'Whole problem, marks per part', 'ece-100/#rl-w4', 'ece-100/labs/rl-lab.html#x-p2'],
+      ['hodos-first', 'First-order circuits', 'Hodos, switch to switch', 'ece-100/hodos/', null],
+      ['sim', 'Build a circuit', 'In the simulator', 'ece-100/sim/', null, 'once']] },
+    { c: 'phys-150', name: 'Mechanics', date: '2027-01-14', time: '18:30', hub: 'phys-150/', review: 'Mock final, new paper', rhref: 'phys-150/labs/mock-lab.html', t: [
+      ['vec', 'Vectors', 'Watch, predict, your turn', 'phys-150/#vec', 'phys-150/labs/vectors-lab.html#'],
+      ['line', 'Straight line', 'Watch, predict, your turn', 'phys-150/#line', 'phys-150/labs/line-lab.html#'],
+      ['proj', 'Projectiles', 'Watch, predict, your turn', 'phys-150/#proj', 'phys-150/labs/projectile-lab.html#'],
+      ['newton', "Newton's laws", 'Watch, predict, your turn', 'phys-150/#newton', 'phys-150/labs/newton-lab.html#'],
+      ['mq1', 'Mock final, quick', '3 problems, 55 min', 'phys-150/labs/mock-lab.html', ['p150mock', 'quick'], 'once'],
+      ['apply', 'Applying Newton', 'Watch, predict, your turn', 'phys-150/#apply', 'phys-150/labs/apply-lab.html#'],
+      ['work', 'Work and kinetic energy', 'Watch, predict, your turn', 'phys-150/#work', 'phys-150/labs/work-lab.html#'],
+      ['energy', 'Energy conservation', 'Watch, predict, your turn', 'phys-150/#energy', 'phys-150/labs/energy-lab.html#'],
+      ['mom', 'Momentum', 'Watch, predict, your turn', 'phys-150/#mom', 'phys-150/labs/momentum-lab.html#'],
+      ['mf1', 'Mock final, full', '6 problems, 120 min', 'phys-150/labs/mock-lab.html', ['p150mock', 'full'], 'once'],
+      ['mf2', 'Mock final, full again', 'A fresh paper, after the second pass', 'phys-150/labs/mock-lab.html', ['p150mock', 'full'], 'end']] },
+    { c: 'math-101', name: 'Discrete maths', date: null, time: '', hub: 'math-101/', review: 'Exam questions, new numbers', rhref: 'math-101/', t: [
+      ['sets', 'Sets and Venn', 'Q1 to Q3', 'math-101/#y1', 'math-101/labs/exam1-lab.html#x-q'],
+      ['rel', 'Relations', 'Classify, closures, Hasse', 'math-101/#y5', 'math-101/labs/exam1-lab.html#x-q'],
+      ['fn', 'Functions and pigeonhole', 'Q8, Q9, k|B| + 1', 'math-101/#y8', 'math-101/labs/exam1-lab.html#x-'],
+      ['logic', 'Truth tables', 'Tautology, equivalence', 'math-101/#q1', 'math-101/labs/exam-lab.html#x-q1'],
+      ['ind', 'Induction', 'Sums and divisibility', 'math-101/#q2', 'math-101/labs/exam-lab.html#x-q2'],
+      ['proof', 'Direct proof, contradiction', 'In the notes’ phrasing', 'math-101/#more1', null],
+      ['euclid', 'Euclid + s, t', 'New numbers every time', 'math-101/#q3', 'math-101/labs/exam-lab.html#x-q3'],
+      ['euler', 'Kₙ, Euler, Dirac, faces', 'Handshake and 3f ≤ 2e', 'math-101/#q5', 'math-101/labs/exam-lab.html#x-q'],
+      ['dijk', 'Dijkstra', 'Box = order | label', 'math-101/#q6', 'math-101/labs/exam-lab.html#x-q6'],
+      ['krus', 'Kruskal', 'Plus the interval for x', 'math-101/#q7', 'math-101/labs/exam-lab.html#x-q7'],
+      ['iso', 'Matrices, isomorphism, trees', 'Graphs, part 3', 'math-101/#more2', null],
+      ['stats', 'Statistics', 'Lists, tables, classes', 'math-101/#s1', 'math-101/labs/stats-lab.html#x-s'],
+      ['limg', 'Limits from a graph', 'One-sided, continuity', 'math-101/#g1', 'math-101/labs/graph-lab.html#x-g']] },
+    { c: 'comp-113', name: 'C++', date: null, time: '', hub: 'comp-113/', review: 'Write it in the playground', rhref: 'comp-113/playground/', t: [
+      ['loop', 'Loops', 'What prints, find the bug', 'comp-113/#loop', 'comp-113/labs/loops-lab.html#'],
+      ['fn', 'Functions', 'Value, reference, globals', 'comp-113/#fn', 'comp-113/labs/functions-lab.html#'],
+      ['ar1', '1D arrays', 'Min, max, totals', 'comp-113/#ar1', 'comp-113/labs/arrays1d-lab.html#'],
+      ['arr', '2D arrays', 'Rows, columns, diagonals', 'comp-113/#arr', 'comp-113/labs/arrays2d-lab.html#'],
+      ['str', 'C-strings', 'Boxes to the \\0', 'comp-113/#str-w0', null],
+      ['ptr', 'Pointers', '*p + 1, swap, new and delete', 'comp-113/#ptr', null],
+      ['st', 'Structures', 'Dot or arrow', 'comp-113/#st', 'comp-113/labs/structs-lab.html#'],
+      ['rec', 'Recursion', 'The stack down and back up', 'comp-113/#rec', 'comp-113/labs/recursion-lab.html#'],
+      ['play', 'Write a whole program', 'In the playground', 'comp-113/playground/', null, 'end']] },
+    { c: 'math-195', name: 'Calculus I', date: null, time: '', hub: 'math-195/', review: 'HW problems, new numbers', rhref: 'math-195/', t: [
+      ['lim', 'Limits', '0/0, one side, infinity', 'math-195/#lim', 'math-195/labs/limits-lab.html#'],
+      ['hw1', 'HW1 limits', 'Five limits, typed', 'math-195/#lim-w5', 'math-195/labs/limits-lab.html#x-hw1'],
+      ['cont', 'Continuity', 'Pieces, find k, breaks', 'math-195/#cont', 'math-195/labs/continuity-lab.html#'],
+      ['der', 'The derivative', 'Secant, rules, slope', 'math-195/#der', 'math-195/labs/derivative-lab.html#'],
+      ['hw2', 'HW2 derivatives', 'Ex 1 and Ex 7', 'math-195/#der-w4', 'math-195/labs/derivative-lab.html#x-hw2'],
+      ['riem', 'Riemann sums', 'Rectangles to area', 'math-195/riemann/', null, 'once']] }];
+  /* two passes: learn every topic, then come back to it from memory (spacing); mocks and one-offs once; 'end' items last */
+  C.forEach((co) => {
+    const one = co.t.filter((t) => t[5] !== 'end'), two = one.filter((t) => !t[5]).map((t) => [t[0] + '2', t[1] + ', again', /exam|hw|q\d/i.test(t[0] + t[1]) ? 'Again, new numbers' : 'Again, from memory: your turn first', t[3], t[4], 'again']);
+    co.t = one.concat(two, co.t.filter((t) => t[5] === 'end'));
+  });
+  const CODE = (c) => c.toUpperCase();
+  /* ---- dates: plain 'YYYY-MM-DD' local days, counted in whole days ---- */
+  const pad = (n) => String(n).padStart(2, '0');
+  const iso = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+  const num = (s) => { const [y, m, d] = s.split('-').map(Number); return Date.UTC(y, m - 1, d) / DAY; };
+  const fromNum = (n) => { const d = new Date(n * DAY); return `${d.getUTCFullYear()}-${pad(d.getUTCMonth() + 1)}-${pad(d.getUTCDate())}`; };
+  const q = /[?&]today=(\d{4}-\d\d-\d\d)/.exec(location.search);
+  const TODAY = q ? q[1] : iso(new Date());
+  const T0 = num(TODAY);
+  const startOfToday = () => { const [y, m, d] = TODAY.split('-').map(Number); return new Date(y, m - 1, d).getTime(); };
+  const WD = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'], MO = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  const nice = (s, wd = true) => { const d = new Date(num(s) * DAY); return (wd ? WD[d.getUTCDay()] + ' ' : '') + d.getUTCDate() + ' ' + MO[d.getUTCMonth()]; };
+  /* ---- the store ---- */
+  const load = () => { let s = {}; try { s = JSON.parse(localStorage.getItem(K) || '{}'); } catch (e) {} return { d: {}, off: {}, done: {}, n: 3, ...s }; };
+  const save = (s) => { try { localStorage.setItem(K, JSON.stringify(s)); } catch (e) {} };
+  const dateOf = (S, co) => S.d[co.c] || co.date;
+  const active = (S) => C.filter((co) => !S.off[co.c] && dateOf(S, co) && num(dateOf(S, co)) >= T0);
+  const fullId = (co, t) => co.c + ':' + t[0];
+  /* ---- a task ticks itself when its lab says so ---- */
+  let dueStore = null;
+  const auto = (m) => {
+    if (!m) return false;
+    const since = startOfToday();
+    if (Array.isArray(m)) { try { return JSON.parse(localStorage.getItem(m[0] + ':results') || '[]').some((r) => r.at >= since && r.kind === m[1]); } catch (e) { return false; } }
+    if (!dueStore) { try { dueStore = JSON.parse(localStorage.getItem('stoa:due') || '{}'); } catch (e) { dueStore = {}; } }
+    return Object.entries(dueStore).some(([k, r]) => k.includes(m) && r.last >= since);
+  };
+  /* ---- the deal: day by day, slot by slot, to the course with the most work per day left ---- */
+  const sig = (S) => JSON.stringify([S.n, active(S).map((co) => co.c + dateOf(S, co))]);
+  function plan(S) {
+    const A = active(S); if (!A.length) return [];
+    const isDone = (id) => !!S.done[id];
+    const fixed = S.day && S.day.date === TODAY && S.day.sig === sig(S) ? S.day.ids : null;
+    const left = {}; A.forEach((co) => (left[co.c] = co.t.filter((t) => !isDone(fullId(co, t)) && !(fixed || []).includes(fullId(co, t)))));
+    const last = Math.max(...A.map((co) => num(dateOf(S, co))));
+    const days = [];
+    for (let d = T0; d <= last; d++) {
+      const ds = fromNum(d), finals = A.filter((co) => num(dateOf(S, co)) === d), open = A.filter((co) => num(dateOf(S, co)) > d);
+      const day = { date: ds, finals, tasks: [] };
+      if (d === T0 && fixed) { day.tasks = fixed.map(task).filter(Boolean); keep(S, day.tasks); days.push(day); continue; }
+      const got = {};
+      for (let s = 0, n = finals.length ? Math.max(1, S.n - 1) : S.n; s < n && open.length; s++) {
+        let best = null, bp = -1;
+        for (const co of open) {
+          const dl = num(dateOf(S, co)) - d, n = left[co.c].length, g = got[co.c] || 0;
+          let p = n ? n / dl : (dl <= 3 ? 0.9 : 0.25) / (1 + g * 2); // nothing new left: review, more as the final nears
+          if (dl === 1 && !g) p = 99; // the night before: that course first
+          p /= 1 + g; if (p > bp || (p === bp && dl < num(dateOf(S, best)) - d)) { bp = p; best = co; }
+        }
+        got[best.c] = (got[best.c] || 0) + 1;
+        const dl = num(dateOf(S, best)) - d;
+        if (dl === 1 && got[best.c] === 1) day.tasks.push(rev(best, 'night', ds));
+        else if (left[best.c].length) day.tasks.push(task(fullId(best, left[best.c].shift())));
+        else day.tasks.push(rev(best, 'r' + got[best.c], ds));
+      }
+      if (d === T0) { S.day = { date: TODAY, sig: sig(S), ids: day.tasks.map((t) => t.id) }; keep(S, day.tasks); save(S); }
+      days.push(day);
+    }
+    return days;
+  }
+  /* a task its lab ticked today stays ticked tomorrow too */
+  function keep(S, ts) { let ch = 0; ts.forEach((t) => { if (!S.done[t.id] && auto(t.m)) { S.done[t.id] = TODAY; ch = 1; } }); if (ch) save(S); }
+  function task(id) {
+    if (id.includes('~')) { const [c, k, ds] = id.split('~'); const co = C.find((x) => x.c === c); return co ? rev(co, k, ds) : null; }
+    const [c, k] = id.split(':'), co = C.find((x) => x.c === c), t = co && co.t.find((x) => x[0] === k);
+    return t ? { id, co, title: t[1], sub: t[2], href: t[3], m: t[4] } : null;
+  }
+  function rev(co, k, ds) {
+    const id = [co.c, k, ds].join('~');
+    if (k === 'night') return { id, co, title: 'Night before', sub: 'Gaps and Due today only, then sleep', href: co.hub, m: null, rev: 1 };
+    const g = +k.slice(1), even = num(ds) % 2 === 0;
+    if (g === 1 || g === 2) return (g === 1) === even ? { id, co, title: 'Review: Due today', sub: 'What the labs scheduled for ' + CODE(co.c), href: co.hub, m: null, rev: 1 }
+      : { id, co, title: co.review, sub: 'Review', href: co.rhref, m: null, rev: 1 };
+    const L = co.t.filter((t) => !t[5]), t = L[(num(ds) * 3 + g) % L.length]; // a third look at one topic, a different one each day
+    return { id, co, title: t[1] + ', once more', sub: 'Your turn only, no watching', href: t[3], m: null, rev: 1 };
+  }
+  const isDone = (S, t) => !!S.done[t.id] || (t.co && auto(t.m));
+  const tick = (S, id, on) => { if (on) S.done[id] = TODAY; else delete S.done[id]; save(S); };
+  const esc = (s) => String(s).replace(/[&<>"]/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
+  const daysTo = (S, co) => num(dateOf(S, co)) - T0;
+  const CSS = `.vp-t{display:grid;grid-template-columns:44px minmax(0,1fr) 28px;gap:12px;align-items:center;border-bottom:1px solid #E3E3E3;min-height:64px}
+.vp-t .ck{width:44px;height:44px;border:0;background:none;padding:0;cursor:pointer;display:grid;place-items:center}
+.vp-t .ck span{width:26px;height:26px;border:2px solid #111;border-radius:50%;display:grid;place-items:center;transition:background .2s,border-color .2s}
+.vp-t .ck span::after{content:"";width:7px;height:12px;border:solid #fff;border-width:0 3px 3px 0;transform:rotate(45deg) translate(-1px,-1px);opacity:0}
+.vp-t.on .ck span{background:#1F4FE0;border-color:#1F4FE0}.vp-t.on .ck span::after{opacity:1}
+.vp-t a{color:#111;text-decoration:none;padding:10px 0;display:block}.vp-t b{display:block;font:800 17px/1.25 Inter,system-ui,sans-serif;letter-spacing:-.01em}
+.vp-t small{display:block;color:#777;font:600 13px/1.3 Inter,system-ui,sans-serif;margin-top:2px}.vp-t small i{font-style:normal;color:#1F4FE0;font-weight:800;margin-right:6px}
+.vp-t.on b{color:#777;text-decoration:line-through;text-decoration-thickness:2px}.vp-t .ar{font:800 20px Inter,sans-serif;color:#1F4FE0;text-decoration:none}
+.vp-t a:hover b{color:#1F4FE0}.vp-t .ck:focus-visible,.vp-t a:focus-visible{outline:3px solid #1F4FE0;outline-offset:2px}
+@media(prefers-reduced-motion:no-preference){.vp-t.pop .ck span{animation:vpp .35s cubic-bezier(.3,1.6,.5,1)}}@keyframes vpp{50%{transform:scale(1.25)}}`;
+  const row = (S, t, base) => {
+    const on = isDone(S, t);
+    return `<div class="vp-t${on ? ' on' : ''}" data-id="${t.id}"><button class="ck" type="button" aria-pressed="${on}" aria-label="Done: ${esc(t.title)}"><span></span></button><a href="${base + t.href}"><b>${esc(t.title)}</b><small><i>${CODE(t.co.c)}</i>${esc(t.sub)}</small></a><a class="ar" href="${base + t.href}" aria-hidden="true" tabindex="-1">→</a></div>`;
+  };
+  const wire = (S, el, after) => el.querySelectorAll('.vp-t .ck').forEach((b) => (b.onclick = () => {
+    const r = b.closest('.vp-t'), on = r.classList.toggle('on'); b.setAttribute('aria-pressed', on); r.classList.add('pop');
+    tick(S, r.dataset.id, on); if (after) after();
+  }));
+  const style = () => { if (!document.getElementById('vp-css')) { const s = document.createElement('style'); s.id = 'vp-css'; s.textContent = CSS; document.head.appendChild(s); } };
+
+  /* ---- the home page: today's tasks and the nearest final ---- */
+  function mini(el, base = '') {
+    style(); const S = load(), days = plan(S), A = active(S);
+    const next = A.slice().sort((a, b) => daysTo(S, a) - daysTo(S, b))[0];
+    const today = days[0];
+    const css = `#plan{margin:28px 0 8px;border-top:2px solid #111;padding-top:12px}#plan .ph{display:flex;align-items:baseline;justify-content:space-between;gap:12px}#plan h2{font:900 22px Inter,system-ui,sans-serif;letter-spacing:-.02em;margin:0}#plan .pn{font:800 15px Inter,sans-serif;color:#777;white-space:nowrap}#plan .pn b{font:900 22px Inter,sans-serif;color:#1F4FE0;margin-right:4px}#plan .fin{font:800 17px Inter,sans-serif;padding:16px 0;border-bottom:1px solid #E3E3E3}#plan .all{display:inline-block;margin-top:10px;padding:10px 0;font:800 15px Inter,sans-serif;color:#1F4FE0;text-decoration:none}#plan .all:focus-visible{outline:3px solid #1F4FE0;outline-offset:2px}`;
+    if (!next) { el.innerHTML = `<style>${css}</style><div class="ph"><h2>Countdown</h2></div><a class="all" href="${base}plan/">Set your finals, get a plan ›</a>`; el.hidden = false; return; }
+    const dn = daysTo(S, next);
+    const fin = today && today.finals.length ? `<div class="fin">Final today: ${today.finals.map((co) => CODE(co.c) + (co.time ? ' ' + co.time : '')).join(', ')}. Good luck.</div>` : '';
+    el.innerHTML = `<style>${css}</style><div class="ph"><h2>Today</h2><span class="pn">${dn ? `<b>${dn}</b>day${dn === 1 ? '' : 's'} to ${CODE(next.c)}` : `${CODE(next.c)} today`}</span></div>${fin}<div>${(today ? today.tasks : []).map((t) => row(S, t, base)).join('')}</div><a class="all" href="${base}plan/">Full plan ›</a>`;
+    wire(S, el); el.hidden = false;
+  }
+
+  /* ---- the planner page ---- */
+  function page(root, base = '../') {
+    style();
+    const draw = () => {
+      dueStore = null; const S = load(), days = plan(S), A = active(S);
+      const next = A.slice().sort((a, b) => daysTo(S, a) - daysTo(S, b))[0];
+      const dn = next ? daysTo(S, next) : null;
+      const hero = next ? `<h1>${dn}<em>.</em></h1><p class="lede">${dn === 1 ? 'day' : 'days'} to ${CODE(next.c)}, ${nice(dateOf(S, next))}${next.time ? ' at ' + next.time : ''}. ${S.n} tasks a day until your last final.</p>`
+        : `<h1>Plan<em>.</em></h1><p class="lede">Set the dates of your finals below. Varro turns them into ${S.n} tasks a day.</p>`;
+      const courses = C.map((co) => {
+        const ds = dateOf(S, co), off = !!S.off[co.c], d = ds ? num(ds) - T0 : null;
+        const tot = co.t.length, dn2 = co.t.filter((t) => isDone(S, task(fullId(co, t)))).length;
+        const past = ds && d < 0;
+        return `<div class="co${off ? ' off' : ''}${ds ? '' : ' unset'}" data-c="${co.c}"><div class="cn"><b>${CODE(co.c)}</b><small>${co.name}</small></div>
+<div class="cd">${off ? '<span class="dl">Not taking it</span>' : ds ? `<span class="big">${past ? '✓' : d === 0 ? 'Today' : d}</span><span class="dl">${past ? 'done' : d === 0 ? '' : d === 1 ? 'day' : 'days'}</span>` : '<span class="dl">Date not out yet</span>'}</div>
+<div class="cbar" title="${dn2} of ${tot} tasks done"><span style="width:${((dn2 / tot) * 100).toFixed(1)}%"></span></div>
+<div class="cact">${off ? `<button type="button" data-on="${co.c}">Add back</button>` : `<label class="date"><span>${ds ? nice(ds) + (co.time && !S.d[co.c] ? ' ' + co.time : '') : 'Set date'}</span><input type="date" value="${ds || ''}" min="${TODAY}" data-d="${co.c}" aria-label="${CODE(co.c)} final date"></label><button type="button" class="x" data-off="${co.c}" aria-label="Not taking ${CODE(co.c)}">✕</button>`}</div></div>`;
+      }).join('');
+      const today = days[0];
+      const rest = days.slice(1);
+      const dayHTML = (day, i) => `<section class="day${i >= 6 ? ' more' : ''}"><h3><span>${nice(day.date)}</span><small>${num(day.date) - T0 === 1 ? 'tomorrow' : 'in ' + (num(day.date) - T0) + ' days'}</small></h3>${day.finals.map((co) => `<div class="fd">Final · ${CODE(co.c)}${co.time && !S.d[co.c] ? ' · ' + co.time : ''}</div>`).join('')}${day.tasks.map((t) => row(S, t, base)).join('')}</section>`;
+      root.innerHTML = `<section class="hero">${hero}</section>
+<div class="cols"><div class="colA"><h2><span>Your finals</span><span class="per" role="group" aria-label="Tasks a day">${[2, 3, 4, 5].map((n) => `<button type="button" data-n="${n}" aria-pressed="${S.n === n}">${n}</button>`).join('')}<i>a day</i></span></h2>
+<div class="cos">${courses}</div></div><div class="colB">
+${today ? `<h2><span>Today · ${nice(TODAY)}</span><span class="cnt">${today.tasks.filter((t) => isDone(S, t)).length}/${today.tasks.length}</span></h2>${today.finals.map((co) => `<div class="fd">Final today · ${CODE(co.c)}${co.time && !S.d[co.c] ? ' · ' + co.time : ''}. Good luck.</div>`).join('')}<div class="today">${today.tasks.map((t) => row(S, t, base)).join('')}</div>` : ''}</div></div>
+${rest.length ? `<h2><span>Coming up</span><span class="cnt">to ${nice(days[days.length - 1].date, false)}</span></h2><div class="days${rest.length > 6 ? ' clip' : ''}" id="days">${rest.map(dayHTML).join('')}</div>${rest.length > 6 ? `<button type="button" class="allb" id="allb">Show all ${rest.length} days</button>` : ''}` : ''}`;
+      wire(S, root, () => { const t = root.querySelector('.today'); const c = root.querySelector('h2 .cnt'); if (t && c) c.textContent = t.querySelectorAll('.vp-t.on').length + '/' + t.querySelectorAll('.vp-t').length; });
+      root.querySelectorAll('[data-n]').forEach((b) => (b.onclick = () => { const s = load(); s.n = +b.dataset.n; save(s); draw(); }));
+      root.querySelectorAll('[data-off]').forEach((b) => (b.onclick = () => { const s = load(); s.off[b.dataset.off] = 1; save(s); draw(); }));
+      root.querySelectorAll('[data-on]').forEach((b) => (b.onclick = () => { const s = load(); delete s.off[b.dataset.on]; save(s); draw(); }));
+      root.querySelectorAll('input[data-d]').forEach((inp) => (inp.onchange = () => { const s = load(); if (inp.value) s.d[inp.dataset.d] = inp.value; else delete s.d[inp.dataset.d]; save(s); draw(); }));
+      const ab = root.querySelector('#allb'); if (ab) ab.onclick = () => { root.querySelector('#days').classList.remove('clip'); ab.remove(); };
+    };
+    draw();
+    addEventListener('pageshow', (e) => { if (e.persisted) draw(); });
+    addEventListener('storage', (e) => { if (e.key === K || e.key === 'stoa:due') draw(); });
+  }
+  window.VPLAN = { mini, page, plan: (s) => plan(s || load()), C };
+  const el = document.getElementById('plan'); if (el && !el.dataset.page) mini(el, el.dataset.base || '');
+})();

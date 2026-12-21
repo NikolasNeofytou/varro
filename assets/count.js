@@ -28,6 +28,7 @@
     new Image().src = url;
   };
   const ev = (path, title) => send({ p: path.slice(0, 500), t: (title || path).slice(0, 200), e: 'true' });
+  window.VARRO_EV = ev; // other scripts' own events: pick/<courses>, start/<course>/<topic>, share/<course>
 
   /* page view */
   let ref = ''; try { if (document.referrer && new URL(document.referrer).host !== location.host) ref = document.referrer; } catch (e) {}

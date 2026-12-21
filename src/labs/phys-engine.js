@@ -26,6 +26,7 @@ const mo = new MutationObserver((rs) => { if (rs.some((r) => !(r.target.closest 
 mo.observe(app, { childList: true, subtree: true }); window.addEventListener('load', tex);
 let done = {}; try { done = JSON.parse(localStorage.getItem(LAB.key) || '{}'); } catch (e) {}
 const save = () => { try { localStorage.setItem(LAB.key, JSON.stringify(done)); } catch (e) {} };
+let CID = 0;
 const shuf = (a) => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 LAB.exams = LAB.exams || [];
 LAB.acts = LAB.plates.flatMap((p) => [[p.id + '-p', p.title + ' · Predict', p.predict], [p.id + '-t', p.title + ' · Your turn', p.turn]])
@@ -443,7 +444,7 @@ function ansBind(st, onMiss, onRight) {
     const W = 360, H = 220, px = 30, py = 12, pw = 316, ph = 186;
     const X = (x) => px + ((x - S.xr[0]) / (S.xr[1] - S.xr[0])) * pw, Y = (y) => py + ph - ((y - S.yr[0]) / (S.yr[1] - S.yr[0])) * ph;
     const draw = () => {
-      const cid = 'sc' + Math.random().toString(36).slice(2, 7);
+      const cid = 'sc' + (++CID); // a counter, not Math.random: a run's numbers come from its seed (assets/together.js)
       let s = `<defs><clipPath id="${cid}"><rect x="${px}" y="${py}" width="${pw}" height="${ph}"/></clipPath></defs>`;
       if (S.yr[0] < 0 && S.yr[1] > 0) s += line(px, Y(0), px + pw, Y(0), { c: '#BBB', w: 1 });
       if (S.xr[0] < 0 && S.xr[1] > 0) s += line(X(0), py, X(0), py + ph, { c: '#BBB', w: 1 });

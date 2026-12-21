@@ -9,6 +9,8 @@
      miss/<lab>/<activity>/step-<i>      a wrong first tap at step i (the questions that trip people)
      gap/<lab>/<gap>, gap-closed/<…>     a named misunderstanding opened by a wrong answer, and a gap fixed
      due/shown/<page>, due/open/<lab>/<activity>   the Due today list was shown, and an item opened from it
+     flag/<lab>/<activity>/step-<i>      someone tapped "Something's wrong here" (assets/together.js)
+     note/<lab>/<activity>/step-<i>/<id> the optional note they typed with it, as the event's title (anonymous)
    It only hooks what the labs already do (STOA_DUE, the #activity address, the .wrong class, the i/N counter),
    so the lab engines need no changes. It does nothing until SITE is set, on localhost and file:, for automated
    browsers, or on a device that has opted out: open any Varro page with #no-count (and #count to undo). */
@@ -22,13 +24,14 @@
   let off = !SITE || navigator.webdriver || !/^https?:$/.test(location.protocol) || /^(localhost|127\.|0\.0\.0\.0|\[::1\])/.test(location.hostname);
   try { off = off || localStorage.getItem(OPT) === 't'; } catch (e) {}
   const send = (q) => {
-    if (off) return;
-    const url = `https://${SITE}.goatcounter.com/count?` + new URLSearchParams({ ...q, rnd: Math.random().toString(36).slice(2, 8) });
+    if (off || window.VARRO_QUIET) return; // quiet: a shared step being opened (assets/together.js)
+    let rnd = ''; try { rnd = crypto.getRandomValues(new Uint32Array(1))[0].toString(36); } catch (e) { rnd = Date.now().toString(36); } // not Math.random: a lab run's numbers come from a seed
+    const url = `https://${SITE}.goatcounter.com/count?` + new URLSearchParams({ ...q, rnd });
     try { if (navigator.sendBeacon && navigator.sendBeacon(url)) return; } catch (e) {}
     new Image().src = url;
   };
   const ev = (path, title) => send({ p: path.slice(0, 500), t: (title || path).slice(0, 200), e: 'true' });
-  window.VARRO_EV = ev; // other scripts' own events: pick/<courses>, start/<course>/<topic>, share/<course>
+  window.VARRO_EV = ev; // for the flag in assets/together.js: flag/<lab>/<activity>/step-<i>, note/<…>/<id> (the note is the title); and for assets/plan.js: pick/<courses>, start/<course>/<topic>, share/<course>
 
   /* page view */
   let ref = ''; try { if (document.referrer && new URL(document.referrer).host !== location.host) ref = document.referrer; } catch (e) {}

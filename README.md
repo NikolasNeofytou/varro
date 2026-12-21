@@ -31,6 +31,16 @@ and lab events as short paths: `open/`, `done/`, `clean/`, `left/<lab>/<activity
 to every page it dresses, and the home page, hubs and 404 load it by hand. It is off until `SITE` in the file is set,
 on localhost and in automated browsers. Open any page with `#no-count` to stop counting your own device (`#count` undoes it).
 
+## Studying together
+
+`assets/together.js` (loaded in the head of every lab by `tools/stoa_shell.py`) adds two icons to a lab's top bar and one box to its end screen, with no accounts and nothing stored anywhere:
+
+- **Send this step**: a link that opens exactly that step with the same numbers (`#<activity>~s=<seed>&at=<step>`). The earlier steps are answered out of sight, and the friend's own progress is left as it was.
+- **Challenge a friend**: after a run, a link with the score (`…&c=<score>.<of>.<misses>&n=<name>`). The friend gets the same questions in the same order, then both scores step by step, and can send theirs back (`…&r=…&m=…&v=1`, shown as a scoreboard).
+- **Something's wrong here**: one anonymous count, `flag/<lab>/<activity>/step-<i>`, plus an optional note sent as `note/<…>` with the text as its title. Both show up in GoatCounter.
+
+Same numbers on every phone: each run draws from its own seed. `Math.random` is a seeded generator from the moment an activity sets its `#address` until the learner leaves it, so nothing else on a lab page may call `Math.random` while a run is open (`count.js` uses `crypto` for this reason).
+
 ## The name
 
 The site was called Stoa until December 2026. Its tools keep their `stoa_` names and the `stoa:` markers and storage keys, so

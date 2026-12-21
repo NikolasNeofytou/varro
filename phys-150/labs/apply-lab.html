@@ -8,7 +8,7 @@ font:700 14px/1.3 Inter,system-ui,sans-serif;position:relative;z-index:50}
 #stoa-bar b{font:900 20px Inter,system-ui,sans-serif;letter-spacing:-.04em;color:#111}#stoa-bar b::after{content:".";color:#1F4FE0}#stoa-bar span[aria-current]{color:#777}
 #stoa-bar i{font-style:normal;color:#BBB}
 #stoa-bar img{height:26px;width:auto;margin-right:7px}
-html.stoa-framed #stoa-bar{display:none}</style><script>try{if(self!==top)document.documentElement.classList.add('stoa-framed')}catch(e){document.documentElement.classList.add('stoa-framed')}</script><link rel="icon" href="../../favicon.svg"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800;900&display=swap" rel="stylesheet"><script src="../../assets/count.js" defer></script><meta name="description" content="A ramp tilted until the block slips, friction on an incline, and a car over a hump."><meta property="og:title" content="Applying Newton · Varro"><meta property="og:description" content="A ramp tilted until the block slips, friction on an incline, and a car over a hump."><meta property="og:url" content="https://nikolasneofytou.github.io/varro/phys-150/labs/apply-lab.html"><meta property="og:type" content="website"><meta property="og:site_name" content="Varro"><meta property="og:image" content="https://nikolasneofytou.github.io/varro/assets/share/phys-150.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><!--/stoa:head-->
+html.stoa-framed #stoa-bar{display:none}</style><script>try{if(self!==top)document.documentElement.classList.add('stoa-framed')}catch(e){document.documentElement.classList.add('stoa-framed')}</script><link rel="icon" href="../../favicon.svg"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800;900&display=swap" rel="stylesheet"><script src="../../assets/count.js" defer></script><script src="../../assets/together.js"></script><meta name="description" content="A ramp tilted until the block slips, friction on an incline, and a car over a hump."><meta property="og:title" content="Applying Newton · Varro"><meta property="og:description" content="A ramp tilted until the block slips, friction on an incline, and a car over a hump."><meta property="og:url" content="https://nikolasneofytou.github.io/varro/phys-150/labs/apply-lab.html"><meta property="og:type" content="website"><meta property="og:site_name" content="Varro"><meta property="og:image" content="https://nikolasneofytou.github.io/varro/assets/share/phys-150.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><!--/stoa:head-->
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Applying Newton · PHYS-150</title>
 <meta name="claude:search" content="A PHYS-150 lab on applications of Newton's laws: a ramp tilted until the block slips, friction on an incline, and a car over a hump.">
@@ -1101,6 +1101,7 @@ const mo = new MutationObserver((rs) => { if (rs.some((r) => !(r.target.closest 
 mo.observe(app, { childList: true, subtree: true }); window.addEventListener('load', tex);
 let done = {}; try { done = JSON.parse(localStorage.getItem(LAB.key) || '{}'); } catch (e) {}
 const save = () => { try { localStorage.setItem(LAB.key, JSON.stringify(done)); } catch (e) {} };
+let CID = 0;
 const shuf = (a) => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 LAB.exams = LAB.exams || [];
 LAB.acts = LAB.plates.flatMap((p) => [[p.id + '-p', p.title + ' · Predict', p.predict], [p.id + '-t', p.title + ' · Your turn', p.turn]])
@@ -1518,7 +1519,7 @@ function ansBind(st, onMiss, onRight) {
     const W = 360, H = 220, px = 30, py = 12, pw = 316, ph = 186;
     const X = (x) => px + ((x - S.xr[0]) / (S.xr[1] - S.xr[0])) * pw, Y = (y) => py + ph - ((y - S.yr[0]) / (S.yr[1] - S.yr[0])) * ph;
     const draw = () => {
-      const cid = 'sc' + Math.random().toString(36).slice(2, 7);
+      const cid = 'sc' + (++CID); // a counter, not Math.random: a run's numbers come from its seed (assets/together.js)
       let s = `<defs><clipPath id="${cid}"><rect x="${px}" y="${py}" width="${pw}" height="${ph}"/></clipPath></defs>`;
       if (S.yr[0] < 0 && S.yr[1] > 0) s += line(px, Y(0), px + pw, Y(0), { c: '#BBB', w: 1 });
       if (S.xr[0] < 0 && S.xr[1] > 0) s += line(X(0), py, X(0), py + ph, { c: '#BBB', w: 1 });

@@ -104,6 +104,8 @@ def apply(rel, trail, title, desc):
             "<script>try{if(self!==top)document.documentElement.classList.add('stoa-framed')}catch(e){document.documentElement.classList.add('stoa-framed')}</script>",
             f'<link rel="icon" href="{home}favicon.svg">', FONT,
             f'<script src="{home}assets/count.js" defer></script>']  # anonymous usage counts (assets/count.js)
+    if "/labs/" in rel:  # challenge links, send this step, the flag; in <head> so it runs before the lab's engine
+        head.append(f'<script src="{home}assets/together.js"></script>')
     if 'name="viewport"' not in s:
         head.append('<meta name="viewport" content="width=device-width,initial-scale=1">')
     if desc and 'name="description"' not in s:

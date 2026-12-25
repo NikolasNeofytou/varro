@@ -6,6 +6,15 @@
 <meta name="description" content="Tap-through drills and step-by-step animations for MATH-101 Discrete Mathematics, chapters 1–9.">
 <meta name="claude:search" content="A light, low-text, Swiss-style revision hub for MATH-101 Discrete Mathematics: a live Dijkstra animation up top, then one coloured tile per topic with a progress ring, as a numbered list in black and red as a small drawing with a Drill button and Diakrita animation buttons (truth tables, induction, Euclid, Euler, Dijkstra, Kruskal, isomorphism, pigeonhole).">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800;900&display=swap" rel="stylesheet">
+<meta property="og:title" content="MATH-101 · Discrete maths by doing">
+<meta property="og:description" content="Sets, relations, logic, induction and graphs as short drills on the exam questions. Free, no sign-up.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Varro">
+<meta property="og:url" content="https://nikolasneofytou.github.io/varro/math-101/">
+<meta property="og:image" content="https://nikolasneofytou.github.io/varro/assets/share/math-101.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#ffffff">
 <style>
 /* VOICE: plain, exact, quick
@@ -128,6 +137,7 @@ iframe{flex:1;width:100%;border:0;background:var(--bg)}
   <figcaption class="cap"><span>Dijkstra, A → F</span><a href="#q6-w0">Watch ›</a></figcaption>
  </figure>
 </section>
+<div id="start" data-course="math-101" data-share="MATH-101 discrete maths: short drills on the exam questions, chapter by chapter. Free, no sign-up." hidden></div>
 <div id="due" data-course="math-101" hidden></div>
 <a class="playb" href="labs/mock-lab.html" id="mockb"><span class="pg" aria-hidden="true"><svg viewBox="0 0 30 30" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="15" cy="16" r="10"/><path d="M15 10v6l4 3M12 3h6"/></svg></span><span><b>Mock final</b><small id="mocks">A timed paper from all nine chapters, fresh numbers every time.</small></span><em>›</em></a>
 <script>try{const r=JSON.parse(localStorage.getItem('math101mock:results')||'[]')[0],p=JSON.parse(localStorage.getItem('math101mock:paper')||'null');const m=document.getElementById('mocks');if(p&&!p.end)m.textContent='A paper is running. Tap to go back to it.';else if(r)m.textContent='Last paper: '+r.got+'/'+r.of+'. Fresh numbers every time.';}catch(e){}</script>
@@ -260,5 +270,5 @@ function tick(){
 tick();
 }
 </script><script src="../assets/ascii-bg.js" defer></script>
-<script src="../assets/due.js" defer></script><script src="../assets/count.js" defer></script>
+<script src="../assets/plan.js" defer></script><script src="../assets/due.js" defer></script><script src="../assets/count.js" defer></script>
 </body></html>

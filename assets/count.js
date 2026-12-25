@@ -32,7 +32,7 @@
     new Image().src = url;
   };
   const ev = (path, title) => send({ p: path.slice(0, 500), t: (title || path).slice(0, 200), e: 'true' });
-  window.VARRO_EV = ev; // for the flag in assets/together.js: flag/<lab>/<activity>/step-<i>, note/<…>/<id> (the note is the title)
+  window.VARRO_EV = ev; // for the flag in assets/together.js: flag/<lab>/<activity>/step-<i>, note/<…>/<id> (the note is the title); and for assets/plan.js: pick/<courses>, start/<course>/<topic>, share/<course>
 
   /* page view */
   let ref = ''; try { if (document.referrer && new URL(document.referrer).host !== location.host) ref = document.referrer; } catch (e) {}

@@ -3,6 +3,9 @@
    (localStorage 'stoa:plan'); nothing is sent anywhere.
    - window.VPLAN.mini(el, base): the "Today" block on the home page (base = path from the page to the site root, '' there).
    - window.VPLAN.page(root, base): the whole planner on plan/ (dates, today, the days to come).
+   - window.VPLAN.mine(el, base): "Which courses are you taking?" on the home page, asked once; the answer is the
+     planner's own "not taking it" marks, so Today, the plan and the home list all follow it.
+   - window.VPLAN.start(el, base): on a course hub, the one button for the next topic there, and "Send to a classmate".
    A task ticks itself when its lab records a finished activity today (the site's 'stoa:due' store, or the PHYS-150
    mock's results); it can always be ticked by hand. Today's tasks are fixed once dealt, so ticking one off never
    pulls a new one in; whatever is left over rolls into the next days. Add ?today=YYYY-MM-DD to try another day. */
@@ -174,7 +177,8 @@
 
   /* ---- the home page: today's tasks and the nearest final ---- */
   function mini(el, base = '') {
-    style(); const S = load(), days = plan(S), A = active(S);
+    style(); const S0 = load(); if (!picked(S0)) { el.hidden = true; return; } // a new visitor is asked for their courses first
+    const S = S0, days = plan(S), A = active(S);
     const next = A.slice().sort((a, b) => daysTo(S, a) - daysTo(S, b))[0];
     const today = days[0];
     const css = `#plan{margin:28px 0 8px;border-top:2px solid #111;padding-top:12px}#plan .ph{display:flex;align-items:baseline;justify-content:space-between;gap:12px}#plan h2{font:900 22px Inter,system-ui,sans-serif;letter-spacing:-.02em;margin:0}#plan .pn{font:800 15px Inter,sans-serif;color:#777;white-space:nowrap}#plan .pn b{font:900 22px Inter,sans-serif;color:#1F4FE0;margin-right:4px}#plan .fin{font:800 17px Inter,sans-serif;padding:16px 0;border-bottom:1px solid #E3E3E3}#plan .all{display:inline-block;margin-top:10px;padding:10px 0;font:800 15px Inter,sans-serif;color:#1F4FE0;text-decoration:none}#plan .all:focus-visible{outline:3px solid #1F4FE0;outline-offset:2px}`;
@@ -183,6 +187,112 @@
     const fin = today && today.finals.length ? `<div class="fin">Final today: ${today.finals.map((co) => CODE(co.c) + (co.time ? ' ' + co.time : '')).join(', ')}. Good luck.</div>` : '';
     el.innerHTML = `<style>${css}</style><div class="ph"><h2>Today</h2><span class="pn">${dn ? `<b>${dn}</b>day${dn === 1 ? '' : 's'} to ${CODE(next.c)}` : `${CODE(next.c)} today`}</span></div>${fin}<div>${(today ? today.tasks : []).map((t) => row(S, t, base)).join('')}</div><a class="all" href="${base}plan/">Full plan ›</a>`;
     wire(S, el); el.hidden = false;
+  }
+
+  /* ---- whose courses: asked once on the home page, kept as the planner's own "not taking it" marks ---- */
+  const picked = (S) => !!S.picked || [S.d, S.off, S.done].some((o) => Object.keys(o).length);
+  const count = (path, title) => { try { window.VARRO_EV && window.VARRO_EV(path, title); } catch (e) {} };
+  const MCSS = `#mine{margin:0 0 34px}#mine .mh{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin:0 0 12px}
+#mine h2{font:900 22px Inter,system-ui,sans-serif;letter-spacing:-.02em;margin:0}
+#mine .mc{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+#mine .mc>*{display:block;text-align:left;min-height:64px;padding:11px 14px;border:1.5px solid #111;background:#fff;color:#111;text-decoration:none;cursor:pointer;font:inherit;position:relative;transition:background .15s,color .15s,border-color .15s}
+#mine .mc b{display:block;font:900 20px/1.1 Inter,system-ui,sans-serif;letter-spacing:-.03em}#mine .mc small{display:block;font:600 13px/1.3 Inter,system-ui,sans-serif;color:#777;margin-top:3px}
+#mine a:hover{border-color:#1F4FE0}#mine a:hover b{color:#1F4FE0}#mine a::after{content:"→";position:absolute;right:12px;top:10px;font:800 18px Inter,sans-serif;color:#1F4FE0}
+#mine button[aria-pressed=true]{background:#1F4FE0;border-color:#1F4FE0;color:#fff}#mine button[aria-pressed=true] small{color:#DCE5FB}
+#mine button[aria-pressed]::after{content:"";position:absolute;right:12px;top:12px;width:18px;height:18px;border:2px solid #111;border-radius:50%}
+#mine button[aria-pressed=true]::after{border-color:#fff;background:#fff;box-shadow:inset 0 0 0 4px #1F4FE0}
+#mine .mgo{display:flex;align-items:center;justify-content:center;width:100%;min-height:56px;margin-top:10px;border:0;background:#1F4FE0;color:#fff;font:800 17px Inter,system-ui,sans-serif;cursor:pointer}
+#mine .mgo:disabled{background:#E3E3E3;color:#777;cursor:default}
+#mine .mch{border:0;background:none;padding:10px 0 10px 12px;font:800 15px Inter,system-ui,sans-serif;color:#1F4FE0;cursor:pointer}
+#mine .mc>*:focus-visible,#mine .mgo:focus-visible,#mine .mch:focus-visible{outline:3px solid #1F4FE0;outline-offset:2px}
+@media(max-width:520px){#mine .mc{grid-template-columns:1fr 1fr}}
+.list a.c.nt{opacity:.45}.list a.c.nt:hover,.list a.c.nt:focus-visible{opacity:1}.list .oth{grid-column:1/-1;padding:26px 0 10px;font:800 13px Inter,system-ui,sans-serif;color:#777;border-bottom:1px solid #E3E3E3}`;
+  /* the courses in the order the home page lists them (kept from the first look, before any reordering) */
+  let ORD = null;
+  const order = (base) => {
+    if (!ORD) { const hrefs = [...document.querySelectorAll('.list a.c')].map((a) => a.getAttribute('href')); ORD = C.slice().sort((x, y) => hrefs.indexOf(base + x.hub) - hrefs.indexOf(base + y.hub)); }
+    return ORD;
+  };
+  /* the home list of courses: the visitor's own first, the others dimmed under "Other courses" */
+  function sortList(S, base) {
+    const list = document.querySelector('.list'); if (!list) return;
+    list.querySelectorAll('.oth').forEach((o) => o.remove());
+    const rows = order(base).map((co) => [co, list.querySelector(`a.c[href="${base + co.hub}"]`)]).filter((r) => r[1]);
+    const end = list.querySelector('.soon'), put = (n) => list.insertBefore(n, end);
+    const mine = rows.filter(([co]) => !S.off[co.c]), oth = picked(S) ? rows.filter(([co]) => S.off[co.c]) : [];
+    mine.forEach(([, a]) => { a.classList.remove('nt'); put(a); });
+    if (oth.length) { const d = document.createElement('div'); d.className = 'oth'; d.textContent = 'Other courses'; put(d); }
+    oth.forEach(([, a]) => { a.classList.add('nt'); put(a); });
+  }
+  function mine(el, base = '') {
+    if (!document.getElementById('vm-css')) { const s = document.createElement('style'); s.id = 'vm-css'; s.textContent = MCSS; document.head.appendChild(s); }
+    const draw = (edit) => {
+      const S = load();
+      if (picked(S) && !edit) {
+        const A = order(base).filter((co) => !S.off[co.c]);
+        const when = (co) => { const ds = dateOf(S, co); if (!ds) return co.name; const d = num(ds) - T0; return d < 0 ? co.name : d === 0 ? 'Final today' : `Final in ${d} day${d === 1 ? '' : 's'}`; };
+        el.innerHTML = `<div class="mh"><h2>Your courses</h2><button type="button" class="mch">Change</button></div><div class="mc">${A.map((co) => `<a href="${base + co.hub}"><b>${CODE(co.c)}</b><small>${esc(when(co))}</small></a>`).join('')}</div>`;
+        el.querySelector('.mch').onclick = () => draw(true);
+      } else {
+        const on = new Set(picked(S) ? C.filter((co) => !S.off[co.c]).map((co) => co.c) : []);
+        el.innerHTML = `<div class="mh"><h2>Which courses are you taking?</h2></div><div class="mc" role="group" aria-label="Your courses">${order(base).map((co) => `<button type="button" data-c="${co.c}" aria-pressed="${on.has(co.c)}"><b>${CODE(co.c)}</b><small>${esc(co.name)}</small></button>`).join('')}</div><button type="button" class="mgo"${on.size ? '' : ' disabled'}>Show my courses</button>`;
+        const go = el.querySelector('.mgo');
+        el.querySelectorAll('[data-c]').forEach((b) => (b.onclick = () => { const c = b.dataset.c; on.has(c) ? on.delete(c) : on.add(c); b.setAttribute('aria-pressed', on.has(c)); go.disabled = !on.size; }));
+        go.onclick = () => {
+          const s = load(); s.off = {}; C.forEach((co) => { if (!on.has(co.c)) s.off[co.c] = 1; }); s.picked = 1; save(s);
+          count('pick/' + C.filter((co) => on.has(co.c)).map((co) => co.c).join('+'), 'Courses picked · ' + [...on].map(CODE).join(', '));
+          draw(); const p = document.getElementById('plan'); if (p && !p.dataset.page) mini(p, base);
+        };
+      }
+      el.hidden = false; sortList(S, base);
+    };
+    draw();
+    addEventListener('pageshow', (e) => { if (e.persisted) draw(); });
+  }
+
+  /* ---- a course hub: one button for the next thing to do there, and one to send the course to a classmate ----
+     Next = the first topic of the course, in study order, that this device has not finished (a lab's 'stoa:due' record,
+     a mock result, a tick in the plan, or, for pages that keep no record, having been opened from this button). */
+  const ever = (m) => {
+    if (!m) return false;
+    try {
+      if (Array.isArray(m)) return JSON.parse(localStorage.getItem(m[0] + ':results') || '[]').some((r) => r.kind === m[1]);
+      return Object.keys(JSON.parse(localStorage.getItem('stoa:due') || '{}')).some((k) => k.includes(m));
+    } catch (e) { return false; }
+  };
+  const SCSS = `#start{margin:0 0 26px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px}
+#start a.go{display:flex;align-items:center;justify-content:space-between;gap:14px;min-height:64px;padding:10px 18px;background:#1F4FE0;color:#fff;text-decoration:none}
+#start a.go span{display:block;min-width:0}#start a.go small{display:block;font:700 13px/1.2 Inter,system-ui,sans-serif;color:#DCE5FB}
+#start a.go b{display:block;font:900 20px/1.15 Inter,system-ui,sans-serif;letter-spacing:-.02em}#start a.go em{font:800 22px Inter,sans-serif;font-style:normal}
+#start button{min-height:64px;padding:0 18px;border:1.5px solid #111;background:#fff;color:#111;font:800 15px Inter,system-ui,sans-serif;cursor:pointer;display:flex;align-items:center;gap:8px}
+#start button svg{width:20px;height:20px;flex:none}#start button:hover{border-color:#1F4FE0;color:#1F4FE0}
+#start a.go:focus-visible,#start button:focus-visible{outline:3px solid #1F4FE0;outline-offset:3px}
+@media(max-width:520px){#start button span{display:none}#start button{padding:0 20px}}`;
+  function start(el, base = '../') {
+    const co = C.find((x) => x.c === el.dataset.course); if (!co) return;
+    if (!document.getElementById('vs-css')) { const s = document.createElement('style'); s.id = 'vs-css'; s.textContent = SCSS; document.head.appendChild(s); }
+    const first = co.t.filter((t) => !t[5] || t[5] === 'once');
+    const draw = () => {
+      const S = load(), seen = S.seen || {}, did = (t) => !!S.done[fullId(co, t)] || !!seen[fullId(co, t)] || ever(t[4]);
+      const n = first.filter(did).length, t = first.find((x) => !did(x));
+      const href = (h) => (h.startsWith(co.hub + '#') ? h.slice(co.hub.length) : base + h); // a topic on this page opens here
+      const go = t ? { k: n ? 'Continue' : 'Start here', title: t[1], href: href(t[3]), id: fullId(co, t), rec: !t[4] }
+        : { k: 'All ' + first.length + ' done. Now', title: co.review, href: href(co.rhref) };
+      el.innerHTML = `<a class="go" href="${go.href}"><span><small>${go.k}${t ? ` · ${n + 1} of ${first.length}` : ''}</small><b>${esc(go.title)}</b></span><em aria-hidden="true">→</em></a><button type="button" aria-label="Send ${CODE(co.c)} to a classmate"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 13V2M6 6l4-4 4 4M4 10v7h12v-7"/></svg><span>Send to a classmate</span></button>`;
+      el.querySelector('a.go').onclick = () => { count(`start/${co.c}/${t ? t[0] : 'review'}`, `${go.k} · ${CODE(co.c)} · ${go.title}`); if (go.rec) { const s = load(); (s.seen = s.seen || {})[go.id] = 1; save(s); } setTimeout(draw, 400); };
+      const sb = el.querySelector('button'), lab = sb.querySelector('span');
+      sb.onclick = async () => {
+        const url = location.origin + location.pathname, text = el.dataset.share || document.title;
+        count('share/' + co.c, 'Sent to a classmate · ' + CODE(co.c));
+        try { if (navigator.share) { await navigator.share({ title: document.title, text, url }); return; } } catch (e) { if (e && e.name === 'AbortError') return; }
+        try { await navigator.clipboard.writeText(text + ' ' + url); lab.textContent = 'Link copied'; lab.style.display = 'inline'; } catch (e) { lab.textContent = url; lab.style.display = 'inline'; }
+        setTimeout(() => { lab.textContent = 'Send to a classmate'; lab.style.display = ''; }, 2400);
+      };
+      el.hidden = false;
+    };
+    draw();
+    addEventListener('pageshow', (e) => { if (e.persisted) draw(); });
+    addEventListener('storage', (e) => { if (e.key === K || e.key === 'stoa:due') draw(); });
   }
 
   /* ---- the planner page ---- */
@@ -222,6 +332,8 @@ ${rest.length ? `<h2><span>Coming up</span><span class="cnt">to ${nice(days[days
     addEventListener('pageshow', (e) => { if (e.persisted) draw(); });
     addEventListener('storage', (e) => { if (e.key === K || e.key === 'stoa:due') draw(); });
   }
-  window.VPLAN = { mini, page, plan: (s) => plan(s || load()), C };
+  window.VPLAN = { mini, page, mine, start, plan: (s) => plan(s || load()), C };
+  const me = document.getElementById('mine'); if (me) mine(me, me.dataset.base || '');
   const el = document.getElementById('plan'); if (el && !el.dataset.page) mini(el, el.dataset.base || '');
+  const st = document.getElementById('start'); if (st) start(st, st.dataset.base || '../');
 })();

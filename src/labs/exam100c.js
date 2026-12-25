@@ -125,7 +125,7 @@ function q1(fresh) {
 function q2(fresh) {
   const fix = (q) => { q.a = 1000 / q.tp; q.R = (2 * q.L) / q.tp; q.C = (q.tp * q.tp * 1000) / q.L; q.D = (1000 * q.V0) / q.L; q.ip = (q.D * q.tp) / Math.E; return q; };
   let P = fix({ tp: 4, L: 500, V0: 20 });
-  if (fresh) P = retry(() => { const q = fix({ tp: pick([1, 2, 2.5, 4, 5, 8, 10]), L: pick([50, 100, 125, 200, 250, 400, 500, 800, 1000]), V0: pick([5, 8, 10, 12, 15, 16, 20, 24, 25, 30, 40, 50]) }); return clean(q.R, 0) && q.R >= 40 && q.R <= 1000 && clean(q.C, 1) && q.C >= 1 && q.C <= 200 && clean(q.D, 1) && q.ip >= 15 && q.ip <= 900 && q.a !== q.V0 ? q : null; }, 20000);
+  if (fresh) P = retry(() => { const q = fix({ tp: pick([1, 2, 2.5, 4, 5, 8, 10]), L: pick([50, 100, 125, 200, 250, 400, 500, 800, 1000]), V0: pick([5, 8, 10, 12, 15, 16, 20, 24, 25, 30, 40, 50]) }); return clean(q.R, 0) && q.R >= 40 && q.R <= 1000 && clean(q.C, 1) && q.C >= 1 && q.C <= 200 && clean(q.D, 1) && q.ip >= 15 && q.ip <= 900 && q.C * q.V0 * q.V0 >= 400 && q.a !== q.V0 ? q : null; }, 20000);
   const { tp, L, V0, a, R: Rr, C, D, ip } = P, Lh = L / 1000, Cf = C * 1e-6, vp = (2 * V0) / Math.E, w0 = 0.5 * Cf * V0 * V0 * 1000, wp = 0.5 * Cf * vp * vp * 1000 + 0.5 * Lh * (ip / 1000) ** 2 * 1000, wd2 = (Math.sqrt(3) / 2) * a;
   P.ip3 = +ip.toPrecision(3);
   const fig = (st = 'given') => {

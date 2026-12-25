@@ -83,7 +83,7 @@ function c2(fresh) {
 function c3(fresh) {
   const fix = (q) => { q.tau = q.R * q.C; q.s1 = -q.Va / q.tau; q.s2 = q.Vb / q.tau; q.v1 = q.V0 + q.s1 * q.t1; return q; };
   let P = fix({ Va: 2, Vb: 3, R: 10, C: 0.5, V0: 4, t1: 20, rail: 12, dt: 5 });
-  if (fresh) P = retry(() => { const q = fix({ Va: R(1, 5), Vb: R(1, 6), R: pick([5, 10, 20, 25, 40, 50, 100]), C: pick([0.1, 0.2, 0.25, 0.5, 1, 2]), V0: R(1, 6), t1: 5 * R(2, 12), rail: pick([10, 12, 15]), dt: 5 * R(1, 8) }); return q.Va !== q.Vb && clean(q.tau, 1) && q.tau >= 2 && q.Va / q.R >= 0.05 && clean(q.s1, 2) && clean(q.s2, 2) && clean(q.v1, 1) && q.v1 < -2 && q.v1 > -0.9 * q.rail && q.dt < 0.8 * (-q.v1 / q.s2) && -q.s1 >= 0.05 && q.s2 >= 0.05 && q.t1 - q.V0 / -q.s1 > 2 ? q : null; }, 40000);
+  if (fresh) P = retry(() => { const q = fix({ Va: R(1, 5), Vb: R(1, 6), R: pick([5, 10, 20, 25, 40, 50, 100]), C: pick([0.1, 0.2, 0.25, 0.5, 1, 2]), V0: R(1, 6), t1: 5 * R(2, 12), rail: pick([10, 12, 15]), dt: 5 * R(1, 8) }); return q.Va !== q.Vb && clean(q.tau, 1) && q.tau >= 2 && q.Va / q.R >= 0.05 && clean(q.s1, 2) && clean(q.s2, 2) && clean(q.v1, 1) && q.v1 < -2 && q.v1 > -0.9 * q.rail && q.dt < 0.8 * (-q.v1 / q.s2) && -q.s1 >= 0.05 && q.s2 >= 0.05 && q.t1 - q.V0 / -q.s1 > 2 && (q.Va * q.t1) / (q.V0 + q.rail) / q.R >= 0.05 ? q : null; }, 40000);
   const { Va, Vb, R: Rr, C, V0, t1, rail, dt, tau, s1, s2, v1 } = P, tz = V0 / -s1, v2 = v1 + s2 * dt, tz2 = t1 - v1 / s2, tr = t1 + (rail - v1) / s2, tm = (V0 + rail) / -s1, tau2 = (Va * t1) / (V0 + rail);
   const fig = (st = 'given') => {
     if (st === 'plot') {

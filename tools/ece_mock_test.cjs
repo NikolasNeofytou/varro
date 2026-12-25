@@ -4,10 +4,10 @@
    parts up: node equations for the resistive ones, and small time steps (RK4) for the ones with C and L. Every typed
    answer (step.k) must agree, every equation must hold for the solved values, no text may show NaN or undefined, and no
    figure may show an answer before it is given.
-     node tools/ece_mock_test.cjs [papers per problem, default 60] [id ...] */
+     node tools/ece_mock_test.cjs [papers per problem, default 60] [id ...] [--scan] */
 const fs = require('fs'), path = require('path'), vm = require('vm');
 const SRC = path.join(__dirname, '..', 'src', 'labs'), rd = (f) => fs.readFileSync(path.join(SRC, f), 'utf8');
-const N = +process.argv[2] || 60, only = process.argv.slice(3);
+const SCAN = process.argv.includes('--scan'), args = process.argv.slice(2).filter((a) => a !== '--scan'), N = +args[0] || 60, only = args.slice(1); // --scan: many papers, only looking for answers too small to type
 
 /* ---- a circuit solver: node 0 is ground; every element runs from a to b ---- */
 function solve(els) {
@@ -156,6 +156,7 @@ for (const E of LABS.flatMap((l) => l.exams)) {
   const seen = new Set(), leaks = {};
   for (let n = 0; n < N; n++) {
     const X = E.make(n > 0), P = X.P, id = `${E.id}#${n}`; seen.add(JSON.stringify(P)); let W;
+    if (SCAN) { for (const s of X.steps) if (s.num && s.num.v && Math.abs(s.num.v) < 0.0499) fail(`${id} ${s.part}/${s.k}: ${s.num.v} is too small to type to three figures`); continue; }
     try { W = CK[E.id](P); } catch (e) { fail(`${id}: ${e.message} ${JSON.stringify(P)}`); continue; }
     if (X.parts.reduce((s, p) => s + p[1], 0) !== X.marks) fail(`${id}: the parts do not add to ${X.marks} marks`);
     for (const s of X.steps) {

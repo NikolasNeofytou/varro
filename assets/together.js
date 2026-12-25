@@ -1,7 +1,9 @@
-/* Varro together (14 Dec 2026): three ways to use the labs with classmates, with no accounts and nothing stored anywhere.
+/* Varro together (14 Dec 2026): ways to use the labs with classmates and to say how a run went, with no accounts and nothing stored anywhere.
    - Send this step: the share icon in a lab's top bar sends a link that opens exactly that step, with the same numbers.
    - Challenge a friend: after a run, send a link; the friend gets the same questions in the same order and, at the end,
      both scores side by side, step by step. They can send their score back; that link shows both, no replay needed.
+   - Did it click?: three buttons on the end screen (Yes, Almost, Lost) send one anonymous count
+     (felt/<lab>/<activity>/<answer>), then show how many activities this device has finished.
    - Something's wrong here: the flag in the top bar sends one anonymous count (flag/<lab>/<activity>/step-<i>) to
      GoatCounter through assets/count.js, and an optional short note (note/<…>, the text as its title). No email, no form.
    How "the same numbers" works: each run of an activity draws its numbers and shuffles from its own seed. Math.random is
@@ -117,6 +119,26 @@
     const at = app().querySelector('.score');
     const tail = at.parentElement.querySelector('#nx, .next, button.next') || null;
     if (tail && tail.parentElement === at.parentElement) tail.insertAdjacentElement('beforebegin', box); else at.insertAdjacentElement('afterend', box);
+    box.insertAdjacentElement('beforebegin', felt(cur.id));
+  }
+  /* ---- Did it click? one tap at the end of a run: the only measure of how the learner feels.
+     One anonymous count, felt/<lab>/<activity>/<yes|almost|lost>; the answer is not stored. Then what this device
+     has built up so far, read from the Due today queue (stoa:due): activities finished, and how many of them clean. ---- */
+  const tally = () => {
+    let d = {}; try { d = JSON.parse(localStorage.getItem('stoa:due') || '{}'); } catch (e) {}
+    const r = Object.values(d).filter((x) => x && !x.gap);
+    return { done: r.length, clean: r.filter((x) => x.box >= 1).length };
+  };
+  function felt(id) {
+    const el = document.createElement('div'); el.className = 'vt-felt';
+    el.innerHTML = `<b>Did it click?</b><span><button type="button" data-v="yes">Yes</button><button type="button" data-v="almost">Almost</button><button type="button" data-v="lost">Lost</button></span>`;
+    el.querySelectorAll('button').forEach((b) => (b.onclick = () => {
+      const v = b.dataset.v, t = tally();
+      ev(`felt/${lab}/${id}/${v}`, `Felt ${v} · ${labTitle()} · ${actTitle(id) || id}`);
+      el.classList.add('said');
+      el.innerHTML = `<b>${v === 'lost' ? 'Noted' : 'Thanks'}</b><span class="vt-sum">${t.done ? `<i>${t.done}</i> finished on this device${t.clean ? `, <i>${t.clean}</i> clean` : ''}` : ''}</span>`;
+    }));
+    return el;
   }
   function board(p) { // the reply link: both results, no replay
     const t = actTitle(p.id), a = p.name || 'Challenger', b = p.bname || 'Friend';
@@ -174,6 +196,8 @@
 .vt-row{display:grid;grid-template-columns:minmax(60px,7em) 1fr auto;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid #E3E3E3}.vt-row b{font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.vt-row em{font:900 20px Inter,system-ui,sans-serif;font-style:normal;font-variant-numeric:tabular-nums}.vt-row.me b{color:#1F4FE0}
 .vt-ticks{display:flex;flex-wrap:wrap;gap:3px}.vt-ticks i{width:12px;height:12px;background:#1F4FE0}.vt-ticks i.x{background:#fff;box-shadow:inset 0 0 0 2px #C8102E}
 .vt-go{display:flex;gap:8px;flex-wrap:wrap}.vt-go .vt-name{min-width:9em}.vt-go .vt-close{background:#fff;color:#111}
+.vt-felt{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:18px 0 -4px;font:500 15px/1.4 Inter,system-ui,sans-serif;color:#111}.vt-felt b{font:900 17px Inter,system-ui,sans-serif;letter-spacing:-.01em}.vt-felt span{display:flex;gap:6px}
+.vt-felt button{min-height:44px;padding:8px 14px;border:2px solid #111;background:#fff;color:#111;font:800 15px Inter,system-ui,sans-serif;cursor:pointer;border-radius:0}.vt-felt button:hover{background:#111;color:#fff}.vt-felt .vt-sum{display:block;color:#555}.vt-felt .vt-sum i{font-style:normal;font-weight:900;color:#1F4FE0}
 .vt-board{margin-bottom:8px}.vt-ff{visibility:hidden}
 #vt-toast{position:fixed;left:50%;bottom:24px;transform:translate(-50%,20px);background:#111;color:#fff;padding:10px 16px;font:700 14px Inter,system-ui,sans-serif;opacity:0;pointer-events:none;transition:.2s;z-index:99;max-width:90vw;overflow-wrap:anywhere}#vt-toast.on{opacity:1;transform:translate(-50%,0)}`;
     document.head.appendChild(css);

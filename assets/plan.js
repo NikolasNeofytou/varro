@@ -33,7 +33,7 @@
       ['mom', 'Momentum', 'Watch, predict, your turn', 'phys-150/#mom', 'phys-150/labs/momentum-lab.html#'],
       ['mf1', 'Mock final, full', '6 problems, 120 min', 'phys-150/labs/mock-lab.html', ['p150mock', 'full'], 'once'],
       ['mf2', 'Mock final, full again', 'A fresh paper, after the second pass', 'phys-150/labs/mock-lab.html', ['p150mock', 'full'], 'end']] },
-    { c: 'math-101', name: 'Discrete maths', date: null, time: '', hub: 'math-101/', review: 'Exam questions, new numbers', rhref: 'math-101/', t: [
+    { c: 'math-101', name: 'Discrete maths', date: null, time: '', hub: 'math-101/', review: 'Mock final, new paper', rhref: 'math-101/labs/mock-lab.html', t: [
       ['sets', 'Sets and Venn', 'Q1 to Q3', 'math-101/#y1', 'math-101/labs/exam1-lab.html#x-q'],
       ['rel', 'Relations', 'Classify, closures, Hasse', 'math-101/#y5', 'math-101/labs/exam1-lab.html#x-q'],
       ['fn', 'Functions and pigeonhole', 'Q8, Q9, k|B| + 1', 'math-101/#y8', 'math-101/labs/exam1-lab.html#x-'],
@@ -45,8 +45,11 @@
       ['dijk', 'Dijkstra', 'Box = order | label', 'math-101/#q6', 'math-101/labs/exam-lab.html#x-q6'],
       ['krus', 'Kruskal', 'Plus the interval for x', 'math-101/#q7', 'math-101/labs/exam-lab.html#x-q7'],
       ['iso', 'Matrices, isomorphism, trees', 'Graphs, part 3', 'math-101/#more2', null],
+      ['mq1', 'Mock final, quick', '3 problems, 45 min', 'math-101/labs/mock-lab.html', ['math101mock', 'quick'], 'once'],
       ['stats', 'Statistics', 'Lists, tables, classes', 'math-101/#s1', 'math-101/labs/stats-lab.html#x-s'],
-      ['limg', 'Limits from a graph', 'One-sided, continuity', 'math-101/#g1', 'math-101/labs/graph-lab.html#x-g']] },
+      ['limg', 'Limits from a graph', 'One-sided, continuity', 'math-101/#g1', 'math-101/labs/graph-lab.html#x-g'],
+      ['mf1', 'Mock final, full', '8 problems, 120 min', 'math-101/labs/mock-lab.html', ['math101mock', 'full'], 'once'],
+      ['mf2', 'Mock final, full again', 'A fresh paper, after the second pass', 'math-101/labs/mock-lab.html', ['math101mock', 'full'], 'end']] },
     { c: 'comp-113', name: 'C++', date: null, time: '', hub: 'comp-113/', review: 'Write it in the playground', rhref: 'comp-113/playground/', t: [
       ['loop', 'Loops', 'What prints, find the bug', 'comp-113/#loop', 'comp-113/labs/loops-lab.html#'],
       ['fn', 'Functions', 'Value, reference, globals', 'comp-113/#fn', 'comp-113/labs/functions-lab.html#'],

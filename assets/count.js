@@ -9,6 +9,7 @@
      miss/<lab>/<activity>/step-<i>      a wrong first tap at step i (the questions that trip people)
      gap/<lab>/<gap>, gap-closed/<…>     a named misunderstanding opened by a wrong answer, and a gap fixed
      due/shown/<page>, due/open/<lab>/<activity>   the Due today list was shown, and an item opened from it
+     felt/<lab>/<activity>/<answer>      the end screen's "Did it click?": yes, almost or lost (assets/together.js)
      flag/<lab>/<activity>/step-<i>      someone tapped "Something's wrong here" (assets/together.js)
      note/<lab>/<activity>/step-<i>/<id> the optional note they typed with it, as the event's title (anonymous)
    It only hooks what the labs already do (STOA_DUE, the #activity address, the .wrong class, the i/N counter),

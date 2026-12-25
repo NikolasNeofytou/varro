@@ -129,6 +129,8 @@ iframe{flex:1;width:100%;border:0;background:var(--bg)}
  </figure>
 </section>
 <div id="due" data-course="math-101" hidden></div>
+<a class="playb" href="labs/mock-lab.html" id="mockb"><span class="pg" aria-hidden="true"><svg viewBox="0 0 30 30" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="15" cy="16" r="10"/><path d="M15 10v6l4 3M12 3h6"/></svg></span><span><b>Mock final</b><small id="mocks">A timed paper from all nine chapters, fresh numbers every time.</small></span><em>›</em></a>
+<script>try{const r=JSON.parse(localStorage.getItem('math101mock:results')||'[]')[0],p=JSON.parse(localStorage.getItem('math101mock:paper')||'null');const m=document.getElementById('mocks');if(p&&!p.end)m.textContent='A paper is running. Tap to go back to it.';else if(r)m.textContent='Last paper: '+r.got+'/'+r.of+'. Fresh numbers every time.';}catch(e){}</script>
 <a class="playb" href="sandbox/"><span class="pg" aria-hidden="true"><svg viewBox="0 0 30 30" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 22L15 6L24 20Z M6 22L24 20"/><circle cx="6" cy="22" r="3" fill="#fff"/><circle cx="15" cy="6" r="3" fill="#fff"/><circle cx="24" cy="20" r="3" fill="#fff"/></svg></span><span><b>Graph sandbox</b><small>Draw any graph; run Dijkstra, Kruskal, Prim, Euler step by step.</small></span><em>›</em></a>
 
 <h2><span>Chapters</span><span style="color:#777">Done</span></h2>

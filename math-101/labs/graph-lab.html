@@ -1479,7 +1479,8 @@ const mmss = (ms) => { const s = Math.max(0, Math.round(ms / 1000)), h = Math.fl
 let tick = 0;
 function newPaper(kind) {
   const K = LAB.mock.kinds[kind], seed = (Math.random() * 2 ** 31) | 0;
-  const ids = seeded(seed, () => shuf(LAB.exams.map((e) => e.id)).slice(0, K.n));
+  const from = (pre, n) => shuf(LAB.exams.map((e) => e.id).filter((id) => id.startsWith(pre))).slice(0, n); // K.pick = [[id prefix, how many], ...]: so many from each part of the course
+  const ids = seeded(seed, () => (K.pick ? K.pick.flatMap(([pre, n]) => from(pre, n)) : from('', K.n)));
   ids.sort((a, b) => LAB.exams.findIndex((e) => e.id === a) - LAB.exams.findIndex((e) => e.id === b)); // in lecture order, like the real paper
   return { kind, seed, ids, min: K.min, t0: Date.now(), S: {} };
 }
@@ -1502,8 +1503,9 @@ function mockMenu() {
   const Pp = mld(PK, null);
   if (Pp && !Pp.end) return paperView(Pp);
   const res = mld(RK, []), K = LAB.mock.kinds;
-  const marksOf = (n) => Math.round((n / LAB.exams.length) * LAB.exams.reduce((a, e) => a + e.make(false).marks, 0));
-  app.innerHTML = `<h1>${LAB.title}</h1><p class="msub">Whole exam problems, fresh numbers every time, marked part by part.</p>${gapMenu()}<div class="mkinds">${Object.entries(K).map(([k, v]) => `<button type="button" class="mkind" data-m="${k}"><b>${v.name}</b><span>${v.n} problems · ~${marksOf(v.n)} marks · ${v.min} min</span><em>›</em></button>`).join('')}</div><button type="button" class="next ghost" id="pr">Print a paper with its answer key</button>${res.length ? `<h2 class="exh">Your papers</h2><div class="mres">${res.slice(0, 8).map((r) => `<div class="mrow"><span>${new Date(r.at).toLocaleDateString(undefined, { day: 'numeric', month: 'short' })} · ${K[r.kind] ? K[r.kind].name : r.kind}</span><b>${r.got}/${r.of}</b><i style="--p:${Math.round((100 * r.got) / r.of)}%"></i></div>`).join('')}</div>` : ''}`;
+  const avg = (pre) => { const E = LAB.exams.filter((e) => e.id.startsWith(pre)); return E.reduce((a, e) => a + e.make(false).marks, 0) / (E.length || 1); };
+  const marksOf = (v) => Math.round(v.pick ? v.pick.reduce((a, [pre, n]) => a + n * avg(pre), 0) : v.n * avg(''));
+  app.innerHTML = `<h1>${LAB.title}</h1><p class="msub">Whole exam problems, fresh numbers every time, marked part by part.</p>${gapMenu()}<div class="mkinds">${Object.entries(K).map(([k, v]) => `<button type="button" class="mkind" data-m="${k}"><b>${v.name}</b><span>${v.n} problems · ~${marksOf(v)} marks · ${v.min} min</span><em>›</em></button>`).join('')}</div><button type="button" class="next ghost" id="pr">Print a paper with its answer key</button>${res.length ? `<h2 class="exh">Your papers</h2><div class="mres">${res.slice(0, 8).map((r) => `<div class="mrow"><span>${new Date(r.at).toLocaleDateString(undefined, { day: 'numeric', month: 'short' })} · ${K[r.kind] ? K[r.kind].name : r.kind}</span><b>${r.got}/${r.of}</b><i style="--p:${Math.round((100 * r.got) / r.of)}%"></i></div>`).join('')}</div>` : ''}`;
   app.querySelectorAll('.mkind').forEach((b) => (b.onclick = () => { const P2 = newPaper(b.dataset.m); mst(PK, P2); paperView(P2); }));
   document.getElementById('pr').onclick = () => printPaper(newPaper('full'));
   app.querySelectorAll('.gaps button').forEach((b) => (b.onclick = () => start(b.dataset.k)));

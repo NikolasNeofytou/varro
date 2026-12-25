@@ -2,7 +2,7 @@
 
 UNIC study tools in one site: https://nikolasneofytou.github.io/varro/
 
-- `math-101/`: Discrete maths. Tap-through drills plus Diakrita's step-by-step animations (`diakrita.html` is the build of the private `diakrita` repo).
+- `math-101/`: Discrete maths. Tap-through drills plus Diakrita's step-by-step animations (`diakrita.html` is the build of the private `diakrita` repo). `labs/mock-lab.html` is the Mock final, built like PHYS-150's from the two practice midterms, statistics and graph reading (`MOCKS` in `build.py`): a full paper is 8 problems in 120 min (3 from chapters 1–3, 3 from 4–7, 1 statistics, 1 graph), a quick one 3 in 45. The labs' question ids clash, so the build puts a letter in front of each lab's ids (`PRE`) and a paper kind's `pick` says how many to take from each letter.
 - `ece-100/`: Electric Circuits I. A hub (`index.html`) with Hodos (`hodos/`, circuits step by step, the build of the private `hodos` repo) and generated labs in `labs/`: RL circuits (first-order RL transients, on the PHYS-150 engine with `circ.js` circuit parts).
 - `comp-113/`: Programming Principles II (C++). A hub like MATH-101's, the Pointers lab (`labs/pointers-lab.html`, the Pointer Plate from the private `university` repo dressed by `tools/comp113_pointers.py`) and generated Recursion, Structures and 2D-arrays labs.
 - `phys-150/`: General Physics I, mechanics (Lectures 1–8). A hub and eight generated labs, each a list of plates with three tabs: Watch (an animated scene with pause, replay and a scrubber, live numbers), Predict (the scene stops before the moment that matters, then plays out) and Your turn (fresh numbers, one tap per line of the exam answer). Letters follow the final's equation sheet (u for velocity, g = 9.8). `labs/mock-lab.html` is the Mock final: every lab's exam problems gathered into a timed paper (full: 6 problems, 120 min; quick: 3, 55 min), fresh numbers from a seeded random so the same paper prints with its answer key, progress and clock kept across reloads, and a review of marks per part that feeds Due today. `build.py` makes it from the lab sources (`MOCKS`), each run in its own scope.
@@ -30,10 +30,11 @@ on localhost and in automated browsers. Open any page with `#no-count` to stop c
 
 ## Studying together
 
-`assets/together.js` (loaded in the head of every lab by `tools/stoa_shell.py`) adds two icons to a lab's top bar and one box to its end screen, with no accounts and nothing stored anywhere:
+`assets/together.js` (loaded in the head of every lab by `tools/stoa_shell.py`) adds two icons to a lab's top bar and a question and a box to its end screen, with no accounts and nothing stored anywhere:
 
 - **Send this step**: a link that opens exactly that step with the same numbers (`#<activity>~s=<seed>&at=<step>`). The earlier steps are answered out of sight, and the friend's own progress is left as it was.
 - **Challenge a friend**: after a run, a link with the score (`…&c=<score>.<of>.<misses>&n=<name>`). The friend gets the same questions in the same order, then both scores step by step, and can send theirs back (`…&r=…&m=…&v=1`, shown as a scoreboard).
+- **Did it click?**: three buttons on the end screen (Yes, Almost, Lost), one anonymous count, `felt/<lab>/<activity>/<answer>`. It is the site's only measure of how a run felt; `done/` and `clean/` say what was learned. After the tap it shows how many activities this device has finished, and how many clean.
 - **Something's wrong here**: one anonymous count, `flag/<lab>/<activity>/step-<i>`, plus an optional note sent as `note/<…>` with the text as its title. Both show up in GoatCounter.
 
 Same numbers on every phone: each run draws from its own seed. `Math.random` is a seeded generator from the moment an activity sets its `#address` until the learner leaves it, so nothing else on a lab page may call `Math.random` while a run is open (`count.js` uses `crypto` for this reason).

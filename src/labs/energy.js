@@ -56,6 +56,7 @@ const TR_T = () => retry(() => {
     { part: 'd', q: `Pushed off A at ${u0} m/s instead, the highest point it could reach:`, o: nopts(hmax, [h1, h1 + u0 / (2 * g), (u0 * u0) / (2 * g)], 'm'), w: 'Now $K_1 \\neq 0$: $\\tfrac12u_0^2 + gh_1 = gh$.', line: `<b>$h = ${h1} + \\dfrac{${u0}^2}{2(9.8)} = ${f3(hmax)}$ m</b>` },
   ];
   if (steps.some((s) => !s.o)) return null;
+  steps.push({ q: TW + 'The same track, a block twice as heavy. Its speed at each point is…', o: ['the same', 'half', '$\\sqrt2$ times larger'], w: 'On a smooth track $mgh = \\tfrac12mu^2$, and $m$ cancels.' });
   return { title: 'Smooth track', again: true, fig, steps };
 });
 

@@ -118,6 +118,7 @@ const SL_T = () => { const quad = Math.random() < 0.6, a = pick([1, -1, 2, -2, 3
     ];
     steps.push({ q: "Now draw $f'$ under $f$.", gap: 'slope', sketch: { x: xr, y: [dl - dp, dh + dp], f: df, xl: 'x', yl: "f′(x)", over: { f, y: [Math.min(...fy) - 0.4, Math.max(...fy) + 0.4], label: 'f(x)', marks: flat }, checks }, w: `$f'(x) = ${fptex}$: zero where $f$ is flat, positive where it climbs, negative where it falls.` });
   }
+  steps.push({ q: TW + "Add 5 to $f$. Its derivative…", o: ['stays the same', 'goes up by 5', 'is 5 times larger'], w: 'Adding a constant lifts the whole graph. Its slope changes nowhere.' });
   return { title: 'Slope by eye, then by rule', again: true, steps };
 };
 

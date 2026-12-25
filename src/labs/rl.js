@@ -60,6 +60,7 @@ const RI_T = () => retry(() => {
     { part: 'g', q: 'When does $i_L$ reach half its final value?', o: nopts(th, [tau / 2, tau, 2 * tau], 'ms'), w: '$\\tfrac12 = 1 - e^{-t/\\tau}$, so $t = \\tau\\ln2$.', line: `<b>$t = \\tau\\ln2 = ${f3(th)}$ ms</b>` },
   ];
   if (steps.some((s) => !s.o)) return null;
+  steps.push({ q: TW + 'The inductance is doubled. The final current is…', o: ['the same', 'half', 'double'], w: 'At dc the inductor is a wire, so $i_L(\\infty)$ depends only on the source and R. Only $\\tau$ doubles: it gets there more slowly.' });
   return { title: 'Switch on an RL loop', again: true, fig, steps };
 });
 
@@ -127,6 +128,7 @@ const DE_T = () => retry(() => {
     [`After one $\\tau$ (${f3(tau)} ms) about 37% is left.`, (u, xs) => { const v = SK.at(u, xs, tau) / i0; return v > 0.2 && v < 0.55; }],
     ['By $5\\tau$ it is almost zero.', (u) => Math.abs(SK.tail(u, 5)) < 0.12 * i0],
   ] }, w: 'An exponential: steepest at the start, 37% left after each $\\tau$, gone by $5\\tau$.' });
+  steps.push({ q: TW + 'Both resistors across L are doubled. The current now dies away…', o: ['twice as fast', 'half as fast', 'at the same rate'], w: '$\\tau = L/R_{eq}$ and $R_{eq}$ doubles, so $\\tau$ halves.' });
   return { title: 'Switch opens on an RL', again: true, fig, steps };
 });
 

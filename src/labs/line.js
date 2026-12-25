@@ -127,6 +127,7 @@ const FA_T = () => retry(() => {
     [`It ends at −${f3(uf_)} m/s: faster than it left.`, (u) => Math.abs(u[u.length - 1] + uf_) < tv],
     ['It is one straight line: the slope is −9.8 all the way, even at the top.', (u, xs) => SK.straight(u, xs, -1)],
   ] }, w: `One straight line of slope −9.8: +${u0} m/s at the throw, 0 at the top, −${f3(uf_)} m/s at the ground.`, line: '$u$–$t$: one straight line, slope $-9.8$' });
+  steps.push({ q: TW + 'The stone is twice as heavy. Its time in the air is…', o: ['the same', 'half as long', 'twice as long'], w: 'Mass is in none of these equations: with no air, every stone falls with the same $g$.', gap: 'freefall' });
   return { title: 'Up off a cliff', again: true, fig, steps };
 });
 

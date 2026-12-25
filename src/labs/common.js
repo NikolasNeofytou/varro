@@ -73,3 +73,6 @@ function digraph({ pos, edges, w = 260, h = 200, bip = false }) {
   for (const [id, [x, y]] of Object.entries(pos)) s += `<circle cx="${x}" cy="${y}" r="10" fill="var(--card)" stroke="var(--ink)" stroke-width="1.3"/><text x="${x}" y="${y + 5}" text-anchor="middle" font-size="14" font-style="italic">${id}</text>`;
   return s + '</svg>';
 }
+
+/* What if? (25 Dec 2026): the tag on a twist, the last step of a Your turn: one given changes, what happens to the answer */
+const TW = '<span class="twist">What if?</span> ';

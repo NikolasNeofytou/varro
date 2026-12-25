@@ -241,6 +241,7 @@ const SP_T = () => retry(() => {
     if (settle) checks.push([`It settles at ${Vs} V.`, (u) => Math.abs(SK.tail(u, 5) - Vs) < 0.1 * Vs]);
     steps.push({ part: 'e', q: `Draw $v_C(t)$${settle ? ' until it settles' : ' for the first five swings'}.`, sketch: { x: [0, xe], y: [-0.1 * Vs, yh], f, xl: 't (ms)', yl: 'v (V)', guide: Vs, checks }, w: `From 0 with a flat start, past ${Vs} V to ${f3(vmax)} V at ${f3(tp * 1000)} ms, then smaller swings around ${Vs} V.` });
   }
+  steps.push({ q: TW + 'R is made larger, still underdamped. The overshoot…', o: ['gets smaller', 'gets larger', 'stays the same'], w: '$\\alpha = R/2L$ grows, so the swings die sooner: $e^{-\\alpha\\pi/\\omega_d}$ shrinks.' });
   return { title: 'Switch on a series RLC', again: true, fig, steps };
 });
 

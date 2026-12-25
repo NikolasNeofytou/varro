@@ -80,6 +80,7 @@ const AN_T = () => retry(() => {
     { part: 'f', q: 'Range:', o: nopts(Rg, [u0 * T, ux * tt, (u0 * u0) / g], 'm'), w: '$x = u_{0x}T$. Check: $u_0^2\\sin2\\theta_0/g$ gives the same.', line: `<b>$R = (${f3(ux)})(${f3(T)}) = ${f3(Rg)}$ m</b>` },
   ];
   if (steps.some((s) => !s.o)) return null;
+  steps.push({ q: TW + 'Same angle, twice the launch speed. The ball lands…', o: ['4 times as far', 'twice as far', 'just as far'], w: 'Twice the speed doubles the time in the air and doubles $u_x$: the range goes with $u_0^2$.' });
   return { title: 'Kicked at an angle', again: true, fig, steps };
 });
 

@@ -110,6 +110,7 @@ def apply(rel, trail, title, desc):
             f'<script src="{home}assets/varro.js" defer></script>']  # search (the / key) and the offline app (assets/varro.js)
     if "/labs/" in rel:  # challenge links, send this step, the flag; in <head> so it runs before the lab's engine
         head.append(f'<script src="{home}assets/together.js"></script>')
+        head.append(f'<script src="{home}assets/bet.js"></script>')
     if 'name="viewport"' not in s:
         head.append('<meta name="viewport" content="width=device-width,initial-scale=1">')
     if desc and 'name="description"' not in s:

@@ -203,3 +203,7 @@
 .scw{touch-action:none;user-select:none;-webkit-user-select:none}
 .scw .rd{display:flex;flex-wrap:wrap;gap:4px 14px;font:700 13px Inter,system-ui,sans-serif;margin:4px 0}
 .scw .rd i{font-style:normal;color:#fff;background:var(--acc);padding:0 5px;margin-right:5px}
+/* Sketch it (sketch.js): the pad, the given curve above it, Check and Clear */
+.skw{border:1px solid var(--line);cursor:crosshair}.skw .crv,.skover .crv{margin:0 auto}
+.skover{border:1px solid var(--line);border-bottom:0}
+.skb{display:flex;gap:8px;align-items:stretch}.skb .chkc{flex:1}.skclr{flex:none;margin-top:6px;padding:0 16px;border:2px solid var(--ink);background:#fff;color:var(--ink);font:800 15px Inter,system-ui,sans-serif;cursor:pointer}

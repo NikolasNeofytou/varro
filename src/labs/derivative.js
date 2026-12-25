@@ -102,6 +102,22 @@ const SL_T = () => { const quad = Math.random() < 0.6, a = pick([1, -1, 2, -2, 3
     { q: `$f'(${x0})$ =`, num: { v: m, keys: true, miss: [[f(x0), 'slope', 'That is the height $f$, not the slope $f\'$.']].filter(([v]) => Math.abs(v - m) > 1e-9) }, w: 'Matches the tangent you dragged.', line: `<b>slope at $x = ${x0}$: $${f3(m).replace('−', '-')}$</b>` },
   ];
   if (quad) steps.push({ q: "Where is the curve flat ($f'(x) = 0$)? $x$ =", num: { v: -b / (2 * a), keys: true, miss: [[b / (2 * a), 'slope', 'Solve $2ax + b = 0$: $x = -\\tfrac{b}{2a}$.']].filter(([v]) => Math.abs(v + b / (2 * a)) > 1e-9) }, w: 'The bottom (or top) of the parabola.', line: `flat at $x = ${frac(-b * 2, 4 * a) || 0}$` });
+  { // Sketch it: f above, draw f′ under it
+    const xr = quad ? [x0 - 3, x0 + 3] : [-2.2, 2.2], v = quad ? -b / (2 * a) : null, r = !quad && p < 0 ? Math.sqrt(-p / 3) : null;
+    const ys = Array.from({ length: 45 }, (_, i) => xr[0] + ((xr[1] - xr[0]) * i) / 44), fy = ys.map(f), dy = ys.map(df).concat([0]);
+    const dl = Math.min(...dy), dh = Math.max(...dy), dp = (dh - dl) * 0.12 + 0.5, flat = quad ? (v > xr[0] + 0.3 && v < xr[1] - 0.3 ? [v] : []) : r ? [-r, r] : [];
+    const up = (x) => (df(x) > 0 ? 'climbs' : 'falls');
+    const checks = quad ? [
+      flat.length ? [`It is zero where $f$ is flat, at $x = ${f3(v)}$.`, (u, xs) => { const z = SK.zeros(u, xs); return z.length === 1 && Math.abs(z[0] - v) < 0.45; }] : ['It is never zero here: $f$ has no flat point in view.', (u, xs) => SK.zeros(u, xs).length === 0 && u[0] * df(xr[0]) > 0],
+      [`It is ${df(xr[0]) > 0 ? 'positive' : 'negative'} on the left, where $f$ ${up(xr[0])}.`, (u) => u[1] * df(xr[0]) > 0],
+      [`It is a straight line going ${a > 0 ? 'up' : 'down'}: the slope of a parabola changes steadily.`, (u, xs) => SK.straight(u, xs, a > 0 ? 1 : -1)],
+    ] : [
+      r ? [`It is zero where $f$ is flat, at $x = \\pm${f3(r)}$.`, (u, xs) => { const z = SK.zeros(u, xs); return z.length === 2 && Math.abs(z[0] + r) < 0.4 && Math.abs(z[1] - r) < 0.4; }] : ['It is never zero: $f$ climbs everywhere.', (u) => Math.min(...u) > 0],
+      r ? ['It is negative in between, where $f$ falls.', (u, xs) => SK.at(u, xs, 0) < 0.3 * p] : ['It is positive everywhere.', (u) => Math.min(...u) > 0],
+      ['It is lowest at $x = 0$ and rises on both sides.', (u, xs) => Math.abs(xs[u.indexOf(Math.min(...u))]) < 0.55 && u[1] > SK.at(u, xs, 0) + 3 && u[u.length - 2] > SK.at(u, xs, 0) + 3],
+    ];
+    steps.push({ q: "Now draw $f'$ under $f$.", gap: 'slope', sketch: { x: xr, y: [dl - dp, dh + dp], f: df, xl: 'x', yl: "f′(x)", over: { f, y: [Math.min(...fy) - 0.4, Math.max(...fy) + 0.4], label: 'f(x)', marks: flat }, checks }, w: `$f'(x) = ${fptex}$: zero where $f$ is flat, positive where it climbs, negative where it falls.` });
+  }
   return { title: 'Slope by eye, then by rule', again: true, steps };
 };
 

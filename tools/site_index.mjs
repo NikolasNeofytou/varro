@@ -21,6 +21,7 @@ const add = (t, where, href, extra = '') => { t = plain(t); if (t && !out.some((
 // 1. courses, the planner, the tools (titles and descriptions from the shell's page list)
 for (const [c, code, name] of COURSES) add(code, name, c + '/', name);
 add('Countdown', 'Study plan to your finals', 'plan/', 'planner schedule calendar exam dates tasks today');
+add('Daily sprint', '60 seconds, true or false', 'sprint/', 'quiz game swipe cards daily streak challenge classmates');
 const shell = read('tools/stoa_shell.py');
 for (const m of shell.matchAll(/"([\w./-]+\.html)": \(\[\("([A-Z0-9-]+)"[^\]]*\], "([^"]+)", (?:"((?:[^"\\]|\\.)*)"|None)\)/g)) {
   const [, rel, code, title, desc] = m;

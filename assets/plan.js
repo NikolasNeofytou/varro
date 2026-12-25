@@ -23,6 +23,11 @@
       ['rl-twice', 'Two switchings', 'Watch, predict, your turn', 'ece-100/#rl-w3', 'ece-100/labs/rl-lab.html#twice'],
       ['rl-p2', 'Exam problem P2', 'Whole problem, marks per part', 'ece-100/#rl-w4', 'ece-100/labs/rl-lab.html#x-p2'],
       ['hodos-first', 'First-order circuits', 'Hodos, switch to switch', 'ece-100/hodos/', null],
+      ['rlc-cases', 'RLC: three ways to settle', 'Watch, predict, your turn', 'ece-100/#rlc-w0', 'ece-100/labs/rlc-lab.html#cases'],
+      ['rlc-start', 'RLC: the first instant', 'Watch, predict, your turn', 'ece-100/#rlc-w1', 'ece-100/labs/rlc-lab.html#start'],
+      ['rlc-scope', 'RLC: read the scope', 'Watch, predict, your turn', 'ece-100/#rlc-w2', 'ece-100/labs/rlc-lab.html#scope'],
+      ['rlc-step', 'RLC: step response', 'Watch, predict, your turn', 'ece-100/#rlc-w3', 'ece-100/labs/rlc-lab.html#step'],
+      ['rlc-p2', 'RLC exam problem', 'Whole problem, marks per part', 'ece-100/#rlc-w4', 'ece-100/labs/rlc-lab.html#x-p2'],
       ['sim', 'Build a circuit', 'In the simulator', 'ece-100/sim/', null, 'once']] },
     { c: 'phys-150', name: 'Mechanics', date: '2027-01-14', time: '18:30', hub: 'phys-150/', review: 'Mock final, new paper', rhref: 'phys-150/labs/mock-lab.html', t: [
       ['vec', 'Vectors', 'Watch, predict, your turn', 'phys-150/#vec', 'phys-150/labs/vectors-lab.html#'],

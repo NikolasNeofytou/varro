@@ -6,7 +6,7 @@ const { chromium, devices } = require('playwright');
 const path = require('path'), fs = require('fs');
 const root = path.resolve(__dirname, '..', '..');
 const ALL = ['math-101/labs/sets-lab.html', 'math-101/labs/relations-lab.html', 'math-101/labs/functions-lab.html', 'comp-113/labs/loops-lab.html', 'comp-113/labs/functions-lab.html', 'comp-113/labs/arrays1d-lab.html', 'comp-113/labs/recursion-lab.html', 'comp-113/labs/structs-lab.html', 'comp-113/labs/arrays2d-lab.html',
-  ...['vectors', 'line', 'projectile', 'newton', 'apply', 'work', 'energy', 'momentum', 'mock'].map((n) => `phys-150/labs/${n}-lab.html`), 'ece-100/labs/rl-lab.html', 'math-101/labs/exam-lab.html', 'math-101/labs/exam1-lab.html', 'math-101/labs/stats-lab.html', 'math-101/labs/graph-lab.html', 'math-101/labs/mock-lab.html', ...['limits', 'continuity', 'derivative'].map((n) => `math-195/labs/${n}-lab.html`)];
+  ...['vectors', 'line', 'projectile', 'newton', 'apply', 'work', 'energy', 'momentum', 'mock'].map((n) => `phys-150/labs/${n}-lab.html`), 'ece-100/labs/rl-lab.html', 'ece-100/labs/rlc-lab.html', 'math-101/labs/exam-lab.html', 'math-101/labs/exam1-lab.html', 'math-101/labs/stats-lab.html', 'math-101/labs/graph-lab.html', 'math-101/labs/mock-lab.html', ...['limits', 'continuity', 'derivative'].map((n) => `math-195/labs/${n}-lab.html`)];
 const files = (process.argv.slice(2).length ? process.argv.slice(2).map((f) => (f.includes('/') ? f : 'math-101/labs/' + f)) : ALL).filter((f) => fs.existsSync(path.join(root, f)));
 const KX = process.env.KATEX_DIR;
 (async () => {
@@ -27,7 +27,7 @@ const KX = process.env.KATEX_DIR;
         for (let t = 0; t < 60; t++) {
           let P; try { P = make(); } catch (e) { out.push(`${id}: threw ${e.message}`); break; }
           for (const [k, s] of P.steps.entries()) {
-            if (!s.num && !s.expr && !s.slope && !s.tap && !s.curve && !s.multi && !s.grid && !s.order && !s.slip && !s.out && !s.bug && !s.pol && !s.swap && !Object.keys(window.KINDS || {}).some((k) => s[k]) && (!s.o || s.o.length < 2)) out.push(`${id} step ${k}: fewer than 2 options`);
+            if (!s.num && !s.expr && !s.slope && !s.tap && !s.curve && !s.multi && !s.grid && !s.order && !s.slip && !s.out && !s.bug && !s.pol && !s.swap && !s.roots && !Object.keys(window.KINDS || {}).some((k) => s[k]) && (!s.o || s.o.length < 2)) out.push(`${id} step ${k}: fewer than 2 options`);
             if (s.num && !isFinite(s.num.v) && ![Infinity, -Infinity, 'dne'].includes(s.num.v)) out.push(`${id} step ${k}: answer not a number`);
             if (s.num && location.pathname.includes('/math-195/') && (s.num.miss || []).some(([v]) => (isFinite(v) && isFinite(s.num.v) ? Math.abs(v - s.num.v) <= Math.max(0.021 * Math.abs(s.num.v), 0.006) : v === s.num.v))) out.push(`${id} step ${k}: a slip equals the answer ${s.num.v}`);
             if (s.expr) { // the answer parses, and no listed slip is the answer itself

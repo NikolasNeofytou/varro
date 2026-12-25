@@ -140,7 +140,7 @@ h1{font-size:clamp(44px,6.4vw,76px)}
 <h2><span>Tools</span><span style="color:#777">Done</span></h2>
 <div class="qs" id="qs"></div>
 
-<p class="foot">Student-made, from the ECE-100 notes and Nilsson (Chapter 7 for RL). Check against the lecture notes.</p>
+<p class="foot">Student-made, from the ECE-100 notes and Nilsson (Chapters 7 and 8 for RL and RLC). Check against the lecture notes.</p>
 </div>
 <div id="view"><div class="vbar"><button id="home" type="button">‹ ECE-100</button><span id="vt"></span></div><div class="seg" id="seg" role="group" aria-label="Lab or plate"></div><iframe id="fr" title="Lab"></iframe></div>
 <script>
@@ -148,8 +148,9 @@ h1{font-size:clamp(44px,6.4vw,76px)}
 /* [number, title, small, key, lab page in labs/ (or a link), glyph, [[plate button, plate id]]] */
 const T=[
  ['1','Hodos','the whole course, step by step','hodos','hodos/','hodos',[]],
- ['2','RL circuits','τ = L/R, rising, decaying, switching','rl','rl-lab','rl',[['Rises','rise'],['Switch opens','decay'],['What τ does','tau'],['Two switchings','twice'],['Exam P2','x-p2']]]];
-const STORE={rl:'e100rl'};
+ ['2','RL circuits','τ = L/R, rising, decaying, switching','rl','rl-lab','rl',[['Rises','rise'],['Switch opens','decay'],['What τ does','tau'],['Two switchings','twice'],['Exam P2','x-p2']]],
+ ['3','RLC circuits','α, ω₀, the three cases, the scope','rlc','rlc-lab','rlc',[['Three ways','cases'],['First instant','start'],['Scope','scope'],['Step','step'],['Exam P2','x-p2']]]];
+const STORE={rl:'e100rl',rlc:'e100rlc'};
 const ring=i=>{const t=T[i];if(!STORE[t[3]])return '<span class="ring"></span>';let d={};try{d=JSON.parse(localStorage.getItem(STORE[t[3]])||'{}')}catch(e){}
  const ids=t[6].flatMap(p=>[p[1]+'-p',p[1]+'-t']),n=ids.filter(x=>d[x]).length,f=n/ids.length,C=113.1;
  return `<svg class="ring" viewBox="0 0 46 46" role="img" aria-label="${n} of ${ids.length} done"><circle class="bg" cx="23" cy="23" r="18"/><circle class="fg" cx="23" cy="23" r="18" stroke-dasharray="${C}" stroke-dashoffset="${(C*(1-f)).toFixed(1)}"${n?'':' style="opacity:0"'}/><text x="23" y="27" text-anchor="middle">${n?(f==1?'✓':n+'/'+ids.length):''}</text></svg>`};
@@ -158,7 +159,8 @@ const K=P.replace('class="dr"','class="dr k"');
 const dot=(x,y,r,d)=>`<circle class="pop k" cx="${x}" cy="${y}" r="${r}" fill="currentColor" style="transition-delay:${d}ms"/>`;
 const G={
  hodos:`<path ${P} d="M8 30H18M44 30H56"/><path ${P} d="M18 30L21 24L26 36L31 24L36 36L41 24L44 30"/>${dot(8,30,3,300)}${dot(56,30,3,500)}<path ${K} d="M8 48H56"/>`,
- rl:`<path ${P} d="M8 54H56M8 54V8"/><path ${K} d="M8 54C16 26 26 16 56 12"/><path ${P} d="M8 10C16 38 26 48 56 52" stroke-dasharray=".04 .04"/>`};
+ rl:`<path ${P} d="M8 54H56M8 54V8"/><path ${K} d="M8 54C16 26 26 16 56 12"/><path ${P} d="M8 10C16 38 26 48 56 52" stroke-dasharray=".04 .04"/>`,
+ rlc:`<path ${P} d="M8 31H56M8 54V8"/><path ${K} d="M8 10C14 10 15 50 21 50C26 50 27 18 32 18C36 18 37 40 41 40C44 40 45 26 48 26C51 26 52 33 56 32"/>`};
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const qs=document.getElementById('qs'),view=document.getElementById('view'),fr=document.getElementById('fr'),vt=document.getElementById('vt'),seg=document.getElementById('seg');
 const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.4});

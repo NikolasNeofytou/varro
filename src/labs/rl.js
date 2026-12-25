@@ -121,6 +121,12 @@ const DE_T = () => retry(() => {
     { part: 'g', q: 'Energy the resistors take in all:', o: nopts(W, [2 * W, W / 2, (Lm / 1000) * i0], 'J'), w: 'Natural response: all of the stored energy ends as heat.', line: `<b>$w = \\tfrac12(${Lm / 1000})(${m3(i0)})^2 = ${f3(W)}$ J</b>` },
   ];
   if (steps.some((s) => !s.o)) return null;
+  steps.push({ part: 'h', q: 'Draw $i_L(t)$ for the first $5\\tau$.', sketch: { x: [0, 5 * tau], y: [-0.08 * i0, 1.25 * i0], f: (t) => i0 * Math.exp(-t / tau), xl: 't (ms)', yl: 'i (A)', checks: [
+    [`It starts at ${f3(i0)} A: the inductor current cannot jump.`, (u) => Math.abs(u[0] - i0) < 0.15 * i0],
+    ['It only falls. It never rises again.', (u) => SK.mono(u, -1, 0.06 * i0)],
+    [`After one $\\tau$ (${f3(tau)} ms) about 37% is left.`, (u, xs) => { const v = SK.at(u, xs, tau) / i0; return v > 0.2 && v < 0.55; }],
+    ['By $5\\tau$ it is almost zero.', (u) => Math.abs(SK.tail(u, 5)) < 0.12 * i0],
+  ] }, w: 'An exponential: steepest at the start, 37% left after each $\\tau$, gone by $5\\tau$.' });
   return { title: 'Switch opens on an RL', again: true, fig, steps };
 });
 

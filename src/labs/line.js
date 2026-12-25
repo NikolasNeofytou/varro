@@ -120,6 +120,13 @@ const FA_T = () => retry(() => {
     { part: 'd', q: 'Total time in the air:', o: nopts(T, [Math.sqrt((2 * h) / g), (uf_ - u0) / g, tt + Math.sqrt((2 * h) / g)], 's'), w: 'From $u = u_0 - gt$ with $u = -' + f3(uf_) + '$ m/s (down), or the positive root of $-' + h + ' = ' + u0 + 't - 4.9t^2$.', line: `<b>$t = \\dfrac{${u0} + ${f3(uf_)}}{9.8} = ${f3(T)}$ s</b>` },
   ];
   if (steps.some((s) => !s.o)) return null;
+  const yh = Math.ceil((uf_ * 1.2) / 5) * 5, tv = 0.24 * yh;
+  steps.push({ part: 'e', q: 'Draw its velocity from the throw to the ground (up is +).', gap: 'freefall', sketch: { x: [0, T], y: [-yh, yh], f: (t) => u0 - g * t, xl: 't (s)', yl: 'u (m/s)', checks: [
+    [`It starts at +${u0} m/s.`, (u) => Math.abs(u[0] - u0) < tv],
+    [`It passes zero once, at the top (${f3(tt)} s).`, (u, xs) => { const z = SK.zeros(u, xs); return z.length === 1 && Math.abs(z[0] - tt) < 0.13 * T; }],
+    [`It ends at −${f3(uf_)} m/s: faster than it left.`, (u) => Math.abs(u[u.length - 1] + uf_) < tv],
+    ['It is one straight line: the slope is −9.8 all the way, even at the top.', (u, xs) => SK.straight(u, xs, -1)],
+  ] }, w: `One straight line of slope −9.8: +${u0} m/s at the throw, 0 at the top, −${f3(uf_)} m/s at the ground.`, line: '$u$–$t$: one straight line, slope $-9.8$' });
   return { title: 'Up off a cliff', again: true, fig, steps };
 });
 

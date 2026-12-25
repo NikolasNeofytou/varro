@@ -191,7 +191,7 @@
  #mprint header b{font:900 16pt Inter,sans-serif}
  #mprint section{break-inside:avoid;margin:0 0 18px}
  #mprint h3{font:800 12pt Inter,sans-serif;margin:0 0 4px}#mprint h3 span{font-weight:600}
- #mprint svg{max-width:300px;height:auto;display:block;margin:6px 0}
+ #mprint svg:not(.katex *){max-width:300px;height:auto;display:block;margin:6px 0}
  #mprint ol{list-style:none;padding:0}#mprint li{margin:4px 0 26px}#mprint li span{font-weight:700}
  #mprint .pkey{break-before:page}#mprint .pkey h4{margin:8px 0 2px;font:800 10pt Inter,sans-serif}#mprint .pkey p{margin:2px 0}
 }
@@ -207,3 +207,14 @@
 .skw{border:1px solid var(--line);cursor:crosshair}.skw .crv,.skover .crv{margin:0 auto}
 .skover{border:1px solid var(--line);border-bottom:0}
 .skb{display:flex;gap:8px;align-items:stretch}.skb .chkc{flex:1}.skclr{flex:none;margin-top:6px;padding:0 16px;border:2px solid var(--ink);background:#fff;color:var(--ink);font:800 15px Inter,system-ui,sans-serif;cursor:pointer}
+/* the sign key: phones' number pads have no minus */
+.num .pmb,.eqb .pmb{display:none;background:#fff;color:var(--ink);border:2px solid var(--ink);padding:0;width:48px;height:56px;font:800 20px Inter,system-ui,sans-serif}
+@media(pointer:coarse){.num .pmb,.eqb .pmb{display:block}}
+/* an equation with boxes for its numbers (eqn.js) */
+.eqf{display:flex;flex-wrap:wrap;align-items:center;gap:10px 8px;margin:14px 0 6px;font:800 20px Inter,system-ui,sans-serif}
+.eqf label{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+.eqf input{width:68px;height:50px;box-sizing:border-box;text-align:center;font:800 19px Inter,system-ui,sans-serif;border:2px solid var(--ink);border-radius:0;font-variant-numeric:tabular-nums}
+.eqf input:focus{outline:3px solid var(--acc);outline-offset:1px}
+.eqf input.right{border-color:var(--acc);color:var(--acc)}.eqf input.off{border-color:#C8102E}
+.eqb{display:flex;gap:8px;align-items:stretch}.eqb .chkc{flex:1;margin:0;width:auto}
+@media (min-width:1100px){.two-up>.lhs{padding-right:28px;margin-right:-28px}}

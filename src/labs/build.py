@@ -47,12 +47,13 @@ circ_js = (here / 'circ.js').read_text()
 calc_js = (here / 'calc.js').read_text()  # MATH-195 graph panels
 due_js = (here / 'due.js').read_text() + '\n' + (here / 'wide.js').read_text()  # Due today queue + laptop two-pane layout, in every lab
 do_js = (here / 'phys-do.js').read_text()  # PHYS-150 answers by doing, gaps
+sketch_js = (here / 'sketch.js').read_text()  # Sketch it: draw the curve, in every lab on the PHYS engine (after phys-do.js, which makes KINDS)
 for src, (course, out, title, search) in LABS.items():
     if not (here / src).exists():
         continue
     cs, ph = course == 'comp-113', course in ('phys-150', 'ece-100', 'math-195') or src in PH_ENGINE
     extra_css = '\n' + cs_css if cs else '\n' + ph_css if ph else ''
-    extra_js = '\n' + cs_js if cs else '\n' + ph_js + ('\n' + circ_js if course == 'ece-100' else '') + ('\n' + calc_js if course == 'math-195' or src in CALC else '') + ('\n' + do_js if course == 'phys-150' else '') if ph else ''
+    extra_js = '\n' + cs_js if cs else '\n' + ph_js + ('\n' + circ_js if course == 'ece-100' else '') + ('\n' + calc_js if course == 'math-195' or src in CALC else '') + ('\n' + do_js if course == 'phys-150' else '') + '\n' + sketch_js if ph else ''
     page = (shell.replace('{{TITLE}}', title).replace('{{SEARCH}}', search).replace('{{STYLE}}', style + extra_css).replace('{{CHAP}}', CHAP.get(src, ''))
             .replace('{{SRC}}', src).replace('{{COMMON}}', common + '\n' + due_js + extra_js).replace('{{LAB}}', (here / src).read_text())
             .replace('{{ENGINE}}', ph_engine if ph else engine))
@@ -81,7 +82,7 @@ for course, (out, title, search, srcs, kinds) in MOCKS.items():
     lab = (f'/* The mock paper: every lab of the course, each in its own scope. */\nconst LAB = (() => {{\nconst L = [\n{parts}\n];\n'
            f"const sheet = []; L.forEach((l) => (l.sheet || []).forEach((r) => {{ if (!sheet.some((x) => x[0] === r[0])) sheet.push(r); }}));\n"
            f"return {{ key: '{course.replace('-', '')}mock', title: 'Mock final', mock: {{ kinds: {kinds} }}, plates: L.flatMap((l) => l.plates), exams: L.flatMap((l) => l.exams || []), gaps: Object.assign({{}}, ...L.map((l) => l.gaps || {{}})), sheet }};\n}})();")
-    extra_js = '\n' + ph_js + ('\n' + do_js if course == 'phys-150' else '') + ('\n' + calc_js if any(x in CALC for x in srcs) else '')
+    extra_js = '\n' + ph_js + ('\n' + do_js if course == 'phys-150' else '') + ('\n' + calc_js if any(x in CALC for x in srcs) else '') + '\n' + sketch_js
     page = (shell.replace('{{TITLE}}', title).replace('{{SEARCH}}', search).replace('{{STYLE}}', style + '\n' + ph_css).replace('{{CHAP}}', '')
             .replace('{{SRC}}', ' + '.join(srcs)).replace('{{COMMON}}', common + '\n' + due_js + extra_js).replace('{{LAB}}', lab).replace('{{ENGINE}}', ph_engine))
     (root / course / 'labs' / out).write_text(page)

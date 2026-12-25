@@ -232,6 +232,15 @@ const SP_T = () => retry(() => {
     { part: 'c', q: '$B_2$ (from $dv_C/dt(0) = -\\alpha B_1 + \\omega_dB_2 = 0$) =', num: { v: B2, u: 'V', miss: [[-B2, 'consts', 'Sign: $\\omega_dB_2 = \\alpha B_1$ and $B_1$ is negative.'], [(wd * B1) / a, 'consts', 'Upside down: $B_2 = \\alpha B_1/\\omega_d$.'], [0, 'consts', 'The slope is 0, but $-\\alpha B_1$ is not: $B_2$ must cancel it.']] }, w: '$B_2 = \\alpha B_1/\\omega_d$.', line: `$B_2 = ${a}(${B1})/${wd} = ${f3(B2)}$ V`, gap: 'consts' },
     { part: 'd', q: 'The overshoot peak, at $t = \\pi/\\omega_d$: $v_C$ =', num: { v: vmax, u: 'V', miss: [[Vs, 'consts', 'It goes past the final value first.'], [2 * Vs, 'consts', 'The decay shrinks it: $V(1 + e^{-\\alpha\\pi/\\omega_d})$.']] }, w: 'At $\\pi/\\omega_d$ the cosine is −1 and the sine 0.', line: `<b>$v_{C,max} = ${Vs}(1 + e^{-${a}\\pi/${wd}}) = ${f3(vmax)}$ V at ${f3(tp * 1000)} ms</b>`, gap: 'consts' },
   ];
+  { // Sketch it: the whole step response, in ms
+    const os = Math.exp(-a * tp), per = (2 * Math.PI) / wd, settle = 4.5 / a <= 5 * per, xe = 1000 * Math.min(4.5 / a, 5 * per), yh = Math.max(vmax * 1.15, 1.3 * Vs);
+    const f = (ms) => Vs + Math.exp((-a * ms) / 1000) * (B1 * Math.cos((wd * ms) / 1000) + B2 * Math.sin((wd * ms) / 1000));
+    const checks = [['It starts at 0 V: the capacitor voltage cannot jump.', (u) => Math.abs(u[0]) < 0.14 * Vs]];
+    if (os >= 0.06) checks.push([`It overshoots ${Vs} V, up to about ${f3(vmax)} V.`, (u) => { const m = Math.max(...u); return m > Vs * (1 + 0.4 * os) && m < vmax + 0.18 * Vs; }]);
+    if (os * os >= 0.08) checks.push([`It rings: after the peak it dips back under ${Vs} V.`, (u) => Math.min(...u.slice(u.indexOf(Math.max(...u)))) < Vs * (1 - 0.3 * os * os)]);
+    if (settle) checks.push([`It settles at ${Vs} V.`, (u) => Math.abs(SK.tail(u, 5) - Vs) < 0.1 * Vs]);
+    steps.push({ part: 'e', q: `Draw $v_C(t)$${settle ? ' until it settles' : ' for the first five swings'}.`, sketch: { x: [0, xe], y: [-0.1 * Vs, yh], f, xl: 't (ms)', yl: 'v (V)', guide: Vs, checks }, w: `From 0 with a flat start, past ${Vs} V to ${f3(vmax)} V at ${f3(tp * 1000)} ms, then smaller swings around ${Vs} V.` });
+  }
   return { title: 'Switch on a series RLC', again: true, fig, steps };
 });
 

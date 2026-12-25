@@ -66,13 +66,21 @@ MOCKS = {  # course -> (output, title, search, lab sources, paper kinds)
     'phys-150': ('mock-lab.html', 'Mock final · PHYS-150', 'A PHYS-150 mock final: whole exam problems from every lecture with fresh numbers, a clock, marks part by part, a review of where the marks went, and a printable paper with its answer key.',
                  ['vectors.js', 'line.js', 'projectile.js', 'newton.js', 'apply.js', 'work.js', 'energy.js', 'momentum.js'],
                  "{ full: { name: 'Full paper', n: 6, min: 120 }, quick: { name: 'Quick paper', n: 3, min: 55 } }"),
+    # MATH-101 (25 Dec 2026): the two practice midterms, statistics and graph reading. Their question ids clash (q1, q2, ...),
+    # so each lab's ids get a letter in front (PRE), and a paper takes a set number from each letter (pick): every part of
+    # the course is on every paper, as on a final that covers all nine chapters.
+    'math-101': ('mock-lab.html', 'Mock final · MATH-101', 'A MATH-101 mock final: whole exam problems from all nine chapters with fresh numbers, a clock, marks part by part, a review of where the marks went, and a printable paper with its answer key.',
+                 ['exam101a.js', 'exam101.js', 'stats101.js', 'limits101.js'],
+                 "{ full: { name: 'Full paper', n: 8, min: 120, pick: [['a', 3], ['b', 3], ['s', 1], ['g', 1]] }, quick: { name: 'Quick paper', n: 3, min: 45, pick: [['a', 1], ['b', 1], ['s', 1]] } }"),
 }
+PRE = {'math-101': ['a', 'b', '', '']}  # a = chapters 1-3, b = chapters 4-7; statistics (s1...) and the graph (g1) keep theirs
 for course, (out, title, search, srcs, kinds) in MOCKS.items():
-    parts = ',\n'.join(f'(() => {{\n{(here / s).read_text()}\nreturn LAB;\n}})()' for s in srcs)
+    pre = PRE.get(course, [''] * len(srcs))
+    parts = ',\n'.join(f'(() => {{\n{(here / s).read_text()}\n(LAB.exams || []).forEach((e) => (e.id = {q!r} + e.id));\nreturn LAB;\n}})()' for s, q in zip(srcs, pre))
     lab = (f'/* The mock paper: every lab of the course, each in its own scope. */\nconst LAB = (() => {{\nconst L = [\n{parts}\n];\n'
            f"const sheet = []; L.forEach((l) => (l.sheet || []).forEach((r) => {{ if (!sheet.some((x) => x[0] === r[0])) sheet.push(r); }}));\n"
            f"return {{ key: '{course.replace('-', '')}mock', title: 'Mock final', mock: {{ kinds: {kinds} }}, plates: L.flatMap((l) => l.plates), exams: L.flatMap((l) => l.exams || []), gaps: Object.assign({{}}, ...L.map((l) => l.gaps || {{}})), sheet }};\n}})();")
-    extra_js = '\n' + ph_js + ('\n' + do_js if course == 'phys-150' else '')
+    extra_js = '\n' + ph_js + ('\n' + do_js if course == 'phys-150' else '') + ('\n' + calc_js if any(x in CALC for x in srcs) else '')
     page = (shell.replace('{{TITLE}}', title).replace('{{SEARCH}}', search).replace('{{STYLE}}', style + '\n' + ph_css).replace('{{CHAP}}', '')
             .replace('{{SRC}}', ' + '.join(srcs)).replace('{{COMMON}}', common + '\n' + due_js + extra_js).replace('{{LAB}}', lab).replace('{{ENGINE}}', ph_engine))
     (root / course / 'labs' / out).write_text(page)

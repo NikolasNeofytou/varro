@@ -23,6 +23,7 @@ PAGES = {
     "math-101/labs/algorithms-lab.html": ([("MATH-101", "../")], "Dijkstra and Kruskal", "Shortest paths and minimum spanning trees, one tap at a time."),
     "math-101/labs/exam-lab.html": ([("MATH-101", "../")], "Exam problems", "MATH-101 practice-paper questions answered by doing, one tap at a time."),
     "math-101/labs/exam1-lab.html": ([("MATH-101", "../")], "Chapters 1–3 problems", "Practice Midterm 1 answered by doing: Venn elements, counting regions, relation pairs, closures, Hasse diagrams, inverses and pigeonhole."),
+    "math-101/labs/mock-lab.html": ([("MATH-101", "../")], "Mock final", "Whole exam problems from all nine chapters: fresh numbers, a clock, marks part by part, and a printable paper with its answer key."),
     "math-101/labs/stats-lab.html": ([("MATH-101", "../")], "Statistics", "Mean, median, mode, range and standard deviation from lists, tables and grouped classes, with every answer typed."),
     "math-101/labs/graph-lab.html": ([("MATH-101", "../")], "Limits from a graph", "Values and one-sided limits read off a graph, then every point where it breaks or has a corner."),
     "comp-113/labs/pointers-lab.html": ([("COMP-113", "../")], "Pointers", "Pointers drawn as boxes and arrows: watch a line run, predict it, then tap the box each arrow points at."),

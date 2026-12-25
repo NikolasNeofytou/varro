@@ -43,7 +43,7 @@ shell = (here / 'shell.html').read_text()
 common, engine, style = (here / 'common.js').read_text(), (here / 'engine.js').read_text(), (here / 'style.css').read_text()
 cs_js, cs_css = (here / 'cs.js').read_text(), (here / 'cs.css').read_text()
 ph_js, ph_css, ph_engine = (here / 'phys.js').read_text(), (here / 'phys.css').read_text(), (here / 'phys-engine.js').read_text()
-circ_js = (here / 'circ.js').read_text()
+circ_js = (here / 'circ.js').read_text() + '\n' + (here / 'eqn.js').read_text()  # circuit parts, and typing an equation (KINDS.eqn)
 calc_js = (here / 'calc.js').read_text()  # MATH-195 graph panels
 due_js = (here / 'due.js').read_text() + '\n' + (here / 'wide.js').read_text()  # Due today queue + laptop two-pane layout, in every lab
 do_js = (here / 'phys-do.js').read_text()  # PHYS-150 answers by doing, gaps
@@ -74,15 +74,23 @@ MOCKS = {  # course -> (output, title, search, lab sources, paper kinds)
     'math-101': ('mock-lab.html', 'Mock final · MATH-101', 'A MATH-101 mock final: whole exam problems from all nine chapters with fresh numbers, a clock, marks part by part, a review of where the marks went, and a printable paper with its answer key.',
                  ['exam101a.js', 'exam101.js', 'stats101.js', 'limits101.js'],
                  "{ full: { name: 'Full paper', n: 8, min: 120, pick: [['a', 3], ['b', 3], ['s', 1], ['g', 1]] }, quick: { name: 'Quick paper', n: 3, min: 45, pick: [['a', 1], ['b', 1], ['s', 1]] } }"),
+    # ECE-100 (25 Dec 2026): sixteen whole problems written for the mock (exam100a/b/c.js) plus Problem 2 of the RL and RLC
+    # labs. One problem per slot, in chapter order: m nodes and meshes, t Thévenin, o op amps, c RC, l RL, r RLC step,
+    # q from the response back to the circuit. The full paper adds to 100 marks.
+    'ece-100': ('mock-lab.html', 'Mock final · ECE-100', 'An ECE-100 mock final: whole circuit problems on mesh and node analysis, Thévenin, op amps, RC, RL and RLC with fresh numbers, a clock, marks part by part, a review of where the marks went, and a printable paper with its answer key.',
+                 ['exam100a.js', 'exam100b.js', 'rl.js', 'rlc.js', 'exam100c.js'],
+                 "{ full: { name: 'Full paper', n: 7, min: 120, pick: [['m', 1], ['t', 1], ['o', 1], ['c', 1], ['l', 1], ['r', 1], ['q', 1]] }, quick: { name: 'Quick paper', n: 3, min: 50, pick: [['o', 1], ['c', 1], ['r', 1]] } }"),
 }
-PRE = {'math-101': ['a', 'b', '', '']}  # a = chapters 1-3, b = chapters 4-7; statistics (s1...) and the graph (g1) keep theirs
+PRE = {'math-101': ['a', 'b', '', ''],  # a = chapters 1-3, b = chapters 4-7; statistics (s1...) and the graph (g1) keep theirs
+       'ece-100': ['', '', 'l', 'r', '']}  # both labs call their problem p2: lp2 is the RL one, rp2 the RLC one
 for course, (out, title, search, srcs, kinds) in MOCKS.items():
     pre = PRE.get(course, [''] * len(srcs))
     parts = ',\n'.join(f'(() => {{\n{(here / s).read_text()}\n(LAB.exams || []).forEach((e) => (e.id = {q!r} + e.id));\nreturn LAB;\n}})()' for s, q in zip(srcs, pre))
     lab = (f'/* The mock paper: every lab of the course, each in its own scope. */\nconst LAB = (() => {{\nconst L = [\n{parts}\n];\n'
            f"const sheet = []; L.forEach((l) => (l.sheet || []).forEach((r) => {{ if (!sheet.some((x) => x[0] === r[0])) sheet.push(r); }}));\n"
-           f"return {{ key: '{course.replace('-', '')}mock', title: 'Mock final', mock: {{ kinds: {kinds} }}, plates: L.flatMap((l) => l.plates), exams: L.flatMap((l) => l.exams || []), gaps: Object.assign({{}}, ...L.map((l) => l.gaps || {{}})), sheet }};\n}})();")
-    extra_js = '\n' + ph_js + ('\n' + do_js if course == 'phys-150' else '') + ('\n' + calc_js if any(x in CALC for x in srcs) else '') + '\n' + sketch_js
+           f"return {{ key: '{course.replace('-', '')}mock', title: 'Mock final', mock: {{ kinds: {kinds} }}, plates: L.flatMap((l) => l.plates), exams: L.flatMap((l) => l.exams || []), gaps: Object.assign({{}}, ...L.map((l) => l.gaps || {{}})), prefix: L.some((l) => l.prefix), sheet{': []' if course == 'ece-100' else ''} }};\n}})();")
+    # ECE-100 has no method sheet for most problems, so its paper asks no 'Say why' and has no First moves (sheet: [])
+    extra_js = '\n' + ph_js + ('\n' + circ_js if course == 'ece-100' else '') + ('\n' + do_js if course == 'phys-150' else '') + ('\n' + calc_js if any(x in CALC for x in srcs) else '') + '\n' + sketch_js
     page = (shell.replace('{{TITLE}}', title).replace('{{SEARCH}}', search).replace('{{STYLE}}', style + '\n' + ph_css).replace('{{CHAP}}', '')
             .replace('{{SRC}}', ' + '.join(srcs)).replace('{{COMMON}}', common + '\n' + due_js + extra_js).replace('{{LAB}}', lab).replace('{{ENGINE}}', ph_engine))
     (root / course / 'labs' / out).write_text(page)

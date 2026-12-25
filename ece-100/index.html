@@ -3,10 +3,10 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>ECE-100 · Varro</title>
 <link rel="icon" href="../favicon.svg">
-<meta name="description" content="ECE-100 Electric Circuits I: Hodos, the whole course step by step, and labs you can watch, predict and solve, starting with first-order RL circuits.">
+<meta name="description" content="ECE-100 Electric Circuits I: Hodos, the whole course step by step, and labs you can watch, predict and solve, starting with first-order RL circuits, and a timed mock final with fresh numbers.">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800;900&display=swap" rel="stylesheet">
 <meta property="og:title" content="ECE-100 · Circuits, step by step">
-<meta property="og:description" content="Nodal, mesh, Thévenin and RL circuits solved one step at a time, with exam problems to try. Free, no sign-up.">
+<meta property="og:description" content="Nodal, mesh, Thévenin, RL and RLC circuits solved one step at a time, and a timed mock final. Free, no sign-up.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Varro">
 <meta property="og:url" content="https://nikolasneofytou.github.io/varro/ece-100/">
@@ -133,14 +133,16 @@ h1{font-size:clamp(44px,6.4vw,76px)}
   <figcaption class="cap"><span id="hcap">The current rises, the voltage falls</span><a href="#rl">RL circuits ›</a></figcaption>
  </figure>
 </section>
-<div id="start" data-course="ece-100" data-share="ECE-100 circuits solved one step at a time, with exam problems to try. Free, no sign-up." hidden></div>
+<div id="start" data-course="ece-100" data-share="ECE-100 circuits solved one step at a time, and a timed mock final with fresh numbers. Free, no sign-up." hidden></div>
 <div id="due" data-course="ece-100" hidden></div>
+<a class="playb" href="labs/mock-lab.html" id="mockb"><span class="pg" aria-hidden="true"><svg viewBox="0 0 30 30" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="15" cy="16" r="10"/><path d="M15 10v6l4 3M12 3h6"/></svg></span><span><b>Mock final</b><small id="mocks">A timed paper from mesh analysis to RLC, fresh numbers every time.</small></span><em>›</em></a>
+<script>try{const r=JSON.parse(localStorage.getItem('ece100mock:results')||'[]')[0],p=JSON.parse(localStorage.getItem('ece100mock:paper')||'null');const m=document.getElementById('mocks');if(p&&!p.end)m.textContent='A paper is running. Tap to go back to it.';else if(r)m.textContent='Last paper: '+r.got+'/'+r.of+'. Fresh numbers every time.';}catch(e){}</script>
 <a class="playb" href="sim/"><span class="pg" aria-hidden="true"><svg viewBox="0 0 30 30" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 24C9 24 9 6 15 6C21 6 21 24 27 24"/><path d="M3 15H27" stroke-width="1" opacity=".5"/></svg></span><span><b>Simulator</b><small>Every RL circuit live: tap the switch, watch iL and vL on the scope.</small></span><em>›</em></a>
 
 <h2><span>Tools</span><span style="color:#777">Done</span></h2>
 <div class="qs" id="qs"></div>
 
-<p class="foot">Student-made, from the ECE-100 notes and Nilsson (Chapters 7 and 8 for RL and RLC). Check against the lecture notes.</p>
+<p class="foot">Student-made, from the ECE-100 notes and Nilsson (Chapters 7 and 8 for RL and RLC). The mock final is a practice paper, not a past one. Check against the lecture notes.</p>
 </div>
 <div id="view"><div class="vbar"><button id="home" type="button">‹ ECE-100</button><span id="vt"></span></div><div class="seg" id="seg" role="group" aria-label="Lab or plate"></div><iframe id="fr" title="Lab"></iframe></div>
 <script>

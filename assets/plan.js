@@ -14,7 +14,7 @@
   /* ---- the courses: final date (from the UNIC portal; null = not out yet, the student sets it), the hub, and the
      tasks in study order: [id, title, what to do, link from the site root, how it ticks itself] ---- */
   const C = [
-    { c: 'ece-100', name: 'Circuits', date: '2027-01-13', time: '08:30', hub: 'ece-100/', review: 'Exam P2, new numbers', rhref: 'ece-100/#rl-w4', t: [
+    { c: 'ece-100', name: 'Circuits', date: '2027-01-13', time: '08:30', hub: 'ece-100/', review: 'Mock final, new paper', rhref: 'ece-100/labs/mock-lab.html', t: [
       ['hodos-dc', 'Nodal and mesh', 'Hodos, Q1 to Q4', 'ece-100/hodos/', null],
       ['hodos-th', 'Thévenin, dependent sources', 'Hodos, Q5 and Q6', 'ece-100/hodos/', null],
       ['rl-rise', 'RL: the current rises', 'Watch, predict, your turn', 'ece-100/#rl-w0', 'ece-100/labs/rl-lab.html#rise'],
@@ -28,7 +28,10 @@
       ['rlc-scope', 'RLC: read the scope', 'Watch, predict, your turn', 'ece-100/#rlc-w2', 'ece-100/labs/rlc-lab.html#scope'],
       ['rlc-step', 'RLC: step response', 'Watch, predict, your turn', 'ece-100/#rlc-w3', 'ece-100/labs/rlc-lab.html#step'],
       ['rlc-p2', 'RLC exam problem', 'Whole problem, marks per part', 'ece-100/#rlc-w4', 'ece-100/labs/rlc-lab.html#x-p2'],
-      ['sim', 'Build a circuit', 'In the simulator', 'ece-100/sim/', null, 'once']] },
+      ['mq1', 'Mock final, quick', '3 problems, 50 min', 'ece-100/labs/mock-lab.html', ['ece100mock', 'quick'], 'once'],
+      ['sim', 'Build a circuit', 'In the simulator', 'ece-100/sim/', null, 'once'],
+      ['mf1', 'Mock final, full', '7 problems, 120 min', 'ece-100/labs/mock-lab.html', ['ece100mock', 'full'], 'once'],
+      ['mf2', 'Mock final, full again', 'A fresh paper, after the second pass', 'ece-100/labs/mock-lab.html', ['ece100mock', 'full'], 'end']] },
     { c: 'phys-150', name: 'Mechanics', date: '2027-01-14', time: '18:30', hub: 'phys-150/', review: 'Mock final, new paper', rhref: 'phys-150/labs/mock-lab.html', t: [
       ['vec', 'Vectors', 'Watch, predict, your turn', 'phys-150/#vec', 'phys-150/labs/vectors-lab.html#'],
       ['line', 'Straight line', 'Watch, predict, your turn', 'phys-150/#line', 'phys-150/labs/line-lab.html#'],

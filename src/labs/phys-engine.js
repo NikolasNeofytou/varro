@@ -397,7 +397,7 @@ function ansHTML(st) {
   const KD = kindOf(st); if (KD) return KINDS[KD].html(st) + '<div class="fb" id="fb" role="status" aria-live="polite"></div>';
   if (st.slip) return `<ol class="slipl">${st.slip.lines.map((l, j) => `<li><button type="button" data-j="${j}">${l}</button></li>`).join('')}</ol><div class="fb" id="fb" role="status" aria-live="polite"></div>`;
   if (st.pick) return `<p class="hint">Tap it on your method sheet.</p>${sheetHTML(st.pick.items)}<div class="fb" id="fb" role="status" aria-live="polite"></div>`;
-  if (st.num) { const su = pfxOn(st); return `<form class="num" autocomplete="off"><input type="text" inputmode="${st.num.keys || st.num.chips ? 'text' : 'decimal'}" autocapitalize="off" spellcheck="false" enterkeyhint="done" aria-label="Your answer" placeholder="your answer">${su ? '' : `<span class="u">${st.num.u || ''}</span>`}<button type="submit">Check</button></form>${su ? `<div class="pfx" role="radiogroup" aria-label="Unit">${Object.keys(PF).map((k) => `<button type="button" role="radio" aria-checked="false" data-p="${k}">${k}${su[1]}</button>`).join('')}</div>` : ''}${st.num.chips ? `<div class="chips">${['∞', '−∞', 'DNE'].map((c) => `<button type="button" data-c="${c}">${c === 'DNE' ? 'does not exist' : c}</button>`).join('')}</div>` : ''}${st.num.keys ? keyRow(['/', 'sqrt(', '(', ')', 'pi']) : ''}<div class="pv live" aria-hidden="true"></div><div class="fb" id="fb" role="status" aria-live="polite"></div>`; }
+  if (st.num) { const su = pfxOn(st); return `<form class="num" autocomplete="off"><input type="text" inputmode="${st.num.keys || st.num.chips ? 'text' : 'decimal'}" autocapitalize="off" spellcheck="false" enterkeyhint="done" aria-label="Your answer" placeholder="your answer">${su ? '' : `<span class="u">${st.num.u || ''}</span>`}${st.num.keys || st.num.chips ? '' : '<button type="button" class="pmb" aria-label="Change the sign">±</button>'}<button type="submit">Check</button></form>${su ? `<div class="pfx" role="radiogroup" aria-label="Unit">${Object.keys(PF).map((k) => `<button type="button" role="radio" aria-checked="false" data-p="${k}">${k}${su[1]}</button>`).join('')}</div>` : ''}${st.num.chips ? `<div class="chips">${['∞', '−∞', 'DNE'].map((c) => `<button type="button" data-c="${c}">${c === 'DNE' ? 'does not exist' : c}</button>`).join('')}</div>` : ''}${st.num.keys ? keyRow(['/', 'sqrt(', '(', ')', 'pi']) : ''}<div class="pv live" aria-hidden="true"></div><div class="fb" id="fb" role="status" aria-live="polite"></div>`; }
   if (st.expr) return `<form class="num expr" autocomplete="off">${st.expr.lhs ? `<span class="lhs">${st.expr.lhs}</span>` : ''}<input type="text" inputmode="text" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done" aria-label="Your answer" placeholder="${st.expr.ph || 'type it, e.g. 3x^2 - 1/x'}"><button type="submit">Check</button></form>${keyRow((st.expr.vars || ['x']).concat(['^', '/', 'sqrt(', '(', ')']))}<div class="pv live" aria-hidden="true"></div><div class="fb" id="fb" role="status" aria-live="polite"></div>`;
   if (st.slope) return `<div class="cwrap"></div><p class="hint">Drag the cobalt handle: turn the line until it just touches the curve at the dot.</p><button type="button" class="chkc">Check my tangent</button><div class="fb" id="fb" role="status" aria-live="polite"></div>`;
   if (st.pol) return `<p class="hint">Tap each part to put its + on the higher end. Tap again to flip.</p><button type="button" class="chkc">Check my signs</button><div class="fb" id="fb" role="status" aria-live="polite"></div>`;
@@ -460,17 +460,18 @@ function ansBind(st, onMiss, onRight) {
       if (inp.value.trim() === '' || (typeof x === 'number' && isNaN(x))) { fb().className = 'fb no'; fb().innerHTML = N.chips ? 'Type a number, or tap ∞, −∞ or does not exist.' : 'Type a number (a fraction like −4/5 is fine).'; return; }
       if (su && pf === null) { fb().className = 'fb no'; fb().innerHTML = 'Pick the unit too.'; return; }
       const typedV = x; if (su && fin(x)) x = (x * PF[pf]) / PF[su[0]]; // into the step's own unit
-      if (same(x, N.v)) { pbs.forEach((q) => (q.disabled = true)); inp.disabled = true; f.querySelector('button').disabled = true; app.querySelectorAll('.chips button').forEach((c) => (c.disabled = true)); inp.classList.add('right'); return ok('✓ Right.'); }
+      if (same(x, N.v)) { pbs.forEach((q) => (q.disabled = true)); inp.disabled = true; f.querySelector('[type=submit]').disabled = true; app.querySelectorAll('.chips button').forEach((c) => (c.disabled = true)); inp.classList.add('right'); return ok('✓ Right.'); }
       inp.classList.add('shake'); setTimeout(() => inp.classList.remove('shake'), 400);
       const m = (N.miss || []).find(([v]) => (typeof v === 'number' && isNaN(v) ? false : same(x, v)));
       const off = su && fin(x) && fin(N.v) && N.v !== 0 && [1e3, 1e-3, 1e6, 1e-6].find((k) => close(x * k, N.v));
       if (m) no(m[1], m[2]); else if (off) no('prefix', `Right digits, wrong size: ${f3(typedV)} ${pf}${su[1]} is ${off > 1 ? 'too small' : 'too big'} by a factor of ${f3(off > 1 ? off : 1 / off)}. Check the prefixes you multiplied.`); else no(null, tries >= 1 ? 'Not yet. Go one line at a time: what do you need first?' : 'Not yet. Check your working and try again.');
-      if (tries >= 2 && !over) { inp.disabled = true; f.querySelector('button').disabled = true; app.querySelectorAll('.chips button').forEach((c) => (c.disabled = true)); over = true; window.LAB_SOLVE = null; fb().innerHTML += `<br><b>Answer: ${showV(N)} ${N.u || ''}.</b> ${st.w}`; onRight(false); }
+      if (tries >= 2 && !over) { inp.disabled = true; f.querySelector('[type=submit]').disabled = true; app.querySelectorAll('.chips button').forEach((c) => (c.disabled = true)); over = true; window.LAB_SOLVE = null; fb().innerHTML += `<br><b>Answer: ${showV(N)} ${N.u || ''}.</b> ${st.w}`; onRight(false); }
     };
     f.onsubmit = (e) => { e.preventDefault(); check(); };
     inp.oninput = () => { const t = inp.value.trim(); if (!/[a-z√π/(^]/i.test(t) || /^[-−+]?(∞|inf|dne)/i.test(t)) { pv.innerHTML = ''; return; } try { pv.innerHTML = '= ' + kx(MX.tex(MX.parse(t.replace(/[−–]/g, '-'), [])))} catch (e) { pv.innerHTML = ''; } };
     app.querySelectorAll('.chips button').forEach((c) => (c.onclick = () => { if (over) return; inp.value = c.dataset.c; pv.innerHTML = ''; check(); }));
     if (N.keys) wireKeys(inp);
+    const pmb = f.querySelector('.pmb'); if (pmb) pmb.onclick = () => { if (inp.disabled) return; const t = inp.value.trim(); inp.value = /^[-−]/.test(t) ? t.slice(1) : '-' + t; inp.focus({ preventScroll: true }); }; // a phone's number pad has no minus key
     const typed = (v) => (v === 'dne' ? 'DNE' : v === Infinity ? '∞' : v === -Infinity ? '−∞' : String(v));
     window.LAB_SOLVE = () => { inp.value = typed(N.v); if (su) setP(su[0]); check(); };
     window.LAB_WRONG = () => { inp.value = fin(N.v) ? String(N.v * 3 + 7) : '12345'; if (su) setP(su[0]); check(); };
@@ -485,11 +486,11 @@ function ansBind(st, onMiss, onRight) {
     const check = () => {
       if (over) return;
       let g; try { g = MX.fn(inp.value, vars); } catch (e) { fb().className = 'fb no'; fb().innerHTML = 'I can’t read that yet: ' + e.message + '.'; return; }
-      if (MX.same(g, ans, vars, dom)) { inp.disabled = true; f.querySelector('button').disabled = true; inp.classList.add('right'); return ok('✓ Right.'); }
+      if (MX.same(g, ans, vars, dom)) { inp.disabled = true; f.querySelector('[type=submit]').disabled = true; inp.classList.add('right'); return ok('✓ Right.'); }
       inp.classList.add('shake'); setTimeout(() => inp.classList.remove('shake'), 400);
       const m = (E.miss || []).find(([mt]) => { try { return MX.same(g, MX.fn(mt, vars), vars, dom); } catch (e) { return false; } });
       if (m) no(m[1], m[2]); else no(null, tries >= 1 ? 'Not yet. Do one piece at a time, then put them together.' : 'Not yet. Check each term and try again.');
-      if (tries >= 2 && !over) { inp.disabled = true; f.querySelector('button').disabled = true; over = true; window.LAB_SOLVE = null; fb().innerHTML += `<br><b>Answer: $${E.tex || MX.tex(MX.parse(E.f, vars))}$.</b> ${st.w}`; onRight(false); }
+      if (tries >= 2 && !over) { inp.disabled = true; f.querySelector('[type=submit]').disabled = true; over = true; window.LAB_SOLVE = null; fb().innerHTML += `<br><b>Answer: $${E.tex || MX.tex(MX.parse(E.f, vars))}$.</b> ${st.w}`; onRight(false); }
     };
     f.onsubmit = (e) => { e.preventDefault(); check(); };
     window.LAB_SOLVE = () => { inp.value = E.f; check(); };
@@ -875,7 +876,8 @@ const mmss = (ms) => { const s = Math.max(0, Math.round(ms / 1000)), h = Math.fl
 let tick = 0;
 function newPaper(kind) {
   const K = LAB.mock.kinds[kind], seed = (Math.random() * 2 ** 31) | 0;
-  const from = (pre, n) => shuf(LAB.exams.map((e) => e.id).filter((id) => id.startsWith(pre))).slice(0, n); // K.pick = [[id prefix, how many], ...]: so many from each part of the course
+  const past = mld(RK, []), ago = (id) => { const k = past.findIndex((r) => (r.ids || []).includes(id)); return k < 0 ? 1e9 : k; }; // papers since this problem last came up
+  const from = (pre, n) => shuf(LAB.exams.map((e) => e.id).filter((id) => id.startsWith(pre))).sort((a, b) => ago(b) - ago(a)).slice(0, n); // the ones not seen lately first. // K.pick = [[id prefix, how many], ...]: so many from each part of the course
   const ids = seeded(seed, () => (K.pick ? K.pick.flatMap(([pre, n]) => from(pre, n)) : from('', K.n)));
   ids.sort((a, b) => LAB.exams.findIndex((e) => e.id === a) - LAB.exams.findIndex((e) => e.id === b)); // in lecture order, like the real paper
   return { kind, seed, ids, min: K.min, t0: Date.now(), S: {} };
@@ -932,7 +934,7 @@ function handIn(Pp, timeUp) {
   const used = Math.min(Pp.min * 60e3, Date.now() - Pp.t0), hit = new Set(PS.flatMap((p) => (Pp.S[p.e.id] || {}).hit || []).filter((g) => LAB.gaps[g]));
   if (!Pp.end) {
     Pp.end = Date.now(); mst(PK, null);
-    const res = mld(RK, []); res.unshift({ at: Pp.end, kind: Pp.kind, got: tot, of }); mst(RK, res.slice(0, 30));
+    const res = mld(RK, []); res.unshift({ at: Pp.end, kind: Pp.kind, got: tot, of, ids: Pp.ids }); mst(RK, res.slice(0, 30));
     PS.forEach(({ e, X }) => { const S = Pp.S[e.id]; if (S) DUE.done('x-' + e.id, e.title + ' · Exam', got(X, S) >= 0.9 * X.marks); });
   }
   const pct = Math.round((100 * tot) / of);
@@ -953,7 +955,7 @@ function printPaper(Pp) {
   if (!window.LAB_FAST) setTimeout(() => window.print(), 60);
 }
 /* Spot the slip only where the exam has a known slip to plant */
-LAB.acts = LAB.acts.filter(([k]) => !/^s-/.test(k) || slipOf(LAB.exams.find((e) => 's-' + e.id === k).make(false)));
+LAB.acts = LAB.acts.filter(([k]) => { const e = /^[sm]-/.test(k) && LAB.exams.find((x) => k.slice(2) === x.id); return !e || (k[0] === 's' ? slipOf(e.make(false)) : LAB.sheet.length); });
 window.LAB_RUN = { start, menu };
 const h = location.hash.slice(1);
 if (h) start(h); else menu();

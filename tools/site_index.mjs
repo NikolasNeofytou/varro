@@ -22,6 +22,8 @@ const add = (t, where, href, extra = '') => { t = plain(t); if (t && !out.some((
 for (const [c, code, name] of COURSES) add(code, name, c + '/', name);
 add('Countdown', 'Study plan to your finals', 'plan/', 'planner schedule calendar exam dates tasks today');
 add('Daily sprint', '60 seconds, true or false', 'sprint/', 'quiz game swipe cards daily streak challenge classmates');
+add('Study room', 'Same cards with classmates, live', 'room/', 'together group study session friends live room peer talk collaborate team');
+add('How Varro treats you', 'No account, no name, what is counted', 'about/', 'privacy trust data tracking cookies who made about safe');
 const shell = read('tools/stoa_shell.py');
 for (const m of shell.matchAll(/"([\w./-]+\.html)": \(\[\("([A-Z0-9-]+)"[^\]]*\], "([^"]+)", (?:"((?:[^"\\]|\\.)*)"|None)\)/g)) {
   const [, rel, code, title, desc] = m;

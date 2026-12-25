@@ -98,3 +98,5 @@ a.next{display:flex;align-items:center;justify-content:center;text-decoration:no
  .wrap{max-width:1440px}
  body #stoa-bar{padding:0 calc((100% - 1440px)/2 + 48px)}
 }
+
+.twist{display:inline-block;background:var(--acc);color:#fff;padding:0 8px;font-weight:800;margin-right:6px}

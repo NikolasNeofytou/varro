@@ -8,7 +8,7 @@ font:700 14px/1.3 Inter,system-ui,sans-serif;position:relative;z-index:50}
 #stoa-bar b{font:900 20px Inter,system-ui,sans-serif;letter-spacing:-.04em;color:#111}#stoa-bar b::after{content:".";color:#1F4FE0}#stoa-bar span[aria-current]{color:#777}
 #stoa-bar i{font-style:normal;color:#BBB}
 #stoa-bar img{height:26px;width:auto;margin-right:7px}
-html.stoa-framed #stoa-bar{display:none}</style><script>try{if(self!==top)document.documentElement.classList.add('stoa-framed')}catch(e){document.documentElement.classList.add('stoa-framed')}</script><link rel="icon" href="../../favicon.svg"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800;900&display=swap" rel="stylesheet"><script src="../../assets/count.js" defer></script><link rel="manifest" href="../../manifest.webmanifest"><link rel="apple-touch-icon" href="../../assets/app/apple-touch-icon.png"><script src="../../assets/varro.js" defer></script><script src="../../assets/together.js"></script><meta name="description" content="Whole exam problems from every lecture: fresh numbers, a clock, marks part by part, and a printable paper with its answer key."><meta property="og:title" content="Mock final · Varro"><meta property="og:description" content="Whole exam problems from every lecture: fresh numbers, a clock, marks part by part, and a printable paper with its answer key."><meta property="og:url" content="https://nikolasneofytou.github.io/varro/phys-150/labs/mock-lab.html"><meta property="og:type" content="website"><meta property="og:site_name" content="Varro"><meta property="og:image" content="https://nikolasneofytou.github.io/varro/assets/share/phys-150.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><!--/stoa:head-->
+html.stoa-framed #stoa-bar{display:none}</style><script>try{if(self!==top)document.documentElement.classList.add('stoa-framed')}catch(e){document.documentElement.classList.add('stoa-framed')}</script><link rel="icon" href="../../favicon.svg"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800;900&display=swap" rel="stylesheet"><script src="../../assets/count.js" defer></script><link rel="manifest" href="../../manifest.webmanifest"><link rel="apple-touch-icon" href="../../assets/app/apple-touch-icon.png"><script src="../../assets/varro.js" defer></script><script src="../../assets/together.js"></script><script src="../../assets/bet.js"></script><meta name="description" content="Whole exam problems from every lecture: fresh numbers, a clock, marks part by part, and a printable paper with its answer key."><meta property="og:title" content="Mock final · Varro"><meta property="og:description" content="Whole exam problems from every lecture: fresh numbers, a clock, marks part by part, and a printable paper with its answer key."><meta property="og:url" content="https://nikolasneofytou.github.io/varro/phys-150/labs/mock-lab.html"><meta property="og:type" content="website"><meta property="og:site_name" content="Varro"><meta property="og:image" content="https://nikolasneofytou.github.io/varro/assets/share/phys-150.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><!--/stoa:head-->
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Mock final · PHYS-150</title>
 <meta name="claude:search" content="A PHYS-150 mock final: whole exam problems from every lecture with fresh numbers, a clock, marks part by part, a review of where the marks went, and a printable paper with its answer key.">
@@ -117,6 +117,8 @@ a.next{display:flex;align-items:center;justify-content:center;text-decoration:no
  .wrap{max-width:1440px}
  body #stoa-bar{padding:0 calc((100% - 1440px)/2 + 48px)}
 }
+
+.twist{display:inline-block;background:var(--acc);color:#fff;padding:0 8px;font-weight:800;margin-right:6px}
 
 /* PHYS-150 additions (13 Dec 2026): plates with Watch / Predict / Your turn tabs, a scene with its controls and live numbers.
    Same tokens as style.css: white, ink, cobalt, crimson only for a wrong answer, hairlines; square corners. */
@@ -409,6 +411,9 @@ function digraph({ pos, edges, w = 260, h = 200, bip = false }) {
   for (const [id, [x, y]] of Object.entries(pos)) s += `<circle cx="${x}" cy="${y}" r="10" fill="var(--card)" stroke="var(--ink)" stroke-width="1.3"/><text x="${x}" y="${y + 5}" text-anchor="middle" font-size="14" font-style="italic">${id}</text>`;
   return s + '</svg>';
 }
+
+/* What if? (25 Dec 2026): the tag on a twist, the last step of a Your turn: one given changes, what happens to the answer */
+const TW = '<span class="twist">What if?</span> ';
 
 /* Due today: one review queue across every lab on the site (spacing + interleaving).
    Each finished activity is stored in localStorage 'stoa:due' under its page path + '#' + activity id, with a box:
@@ -1309,6 +1314,7 @@ const FA_T = () => retry(() => {
     [`It ends at −${f3(uf_)} m/s: faster than it left.`, (u) => Math.abs(u[u.length - 1] + uf_) < tv],
     ['It is one straight line: the slope is −9.8 all the way, even at the top.', (u, xs) => SK.straight(u, xs, -1)],
   ] }, w: `One straight line of slope −9.8: +${u0} m/s at the throw, 0 at the top, −${f3(uf_)} m/s at the ground.`, line: '$u$–$t$: one straight line, slope $-9.8$' });
+  steps.push({ q: TW + 'The stone is twice as heavy. Its time in the air is…', o: ['the same', 'half as long', 'twice as long'], w: 'Mass is in none of these equations: with no air, every stone falls with the same $g$.', gap: 'freefall' });
   return { title: 'Up off a cliff', again: true, fig, steps };
 });
 
@@ -1429,6 +1435,7 @@ const AN_T = () => retry(() => {
     { part: 'f', q: 'Range:', o: nopts(Rg, [u0 * T, ux * tt, (u0 * u0) / g], 'm'), w: '$x = u_{0x}T$. Check: $u_0^2\\sin2\\theta_0/g$ gives the same.', line: `<b>$R = (${f3(ux)})(${f3(T)}) = ${f3(Rg)}$ m</b>` },
   ];
   if (steps.some((s) => !s.o)) return null;
+  steps.push({ q: TW + 'Same angle, twice the launch speed. The ball lands…', o: ['4 times as far', 'twice as far', 'just as far'], w: 'Twice the speed doubles the time in the air and doubles $u_x$: the range goes with $u_0^2$.' });
   return { title: 'Kicked at an angle', again: true, fig, steps };
 });
 
@@ -1956,6 +1963,7 @@ const TR_T = () => retry(() => {
     { part: 'd', q: `Pushed off A at ${u0} m/s instead, the highest point it could reach:`, o: nopts(hmax, [h1, h1 + u0 / (2 * g), (u0 * u0) / (2 * g)], 'm'), w: 'Now $K_1 \\neq 0$: $\\tfrac12u_0^2 + gh_1 = gh$.', line: `<b>$h = ${h1} + \\dfrac{${u0}^2}{2(9.8)} = ${f3(hmax)}$ m</b>` },
   ];
   if (steps.some((s) => !s.o)) return null;
+  steps.push({ q: TW + 'The same track, a block twice as heavy. Its speed at each point is…', o: ['the same', 'half', '$\\sqrt2$ times larger'], w: 'On a smooth track $mgh = \\tfrac12mu^2$, and $m$ cancels.' });
   return { title: 'Smooth track', again: true, fig, steps };
 });
 

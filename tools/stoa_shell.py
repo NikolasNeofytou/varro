@@ -104,7 +104,9 @@ def apply(rel, trail, title, desc):
     head = [f"<style>{CSS}{EXTRA.get(rel, '')}</style>",
             "<script>try{if(self!==top)document.documentElement.classList.add('stoa-framed')}catch(e){document.documentElement.classList.add('stoa-framed')}</script>",
             f'<link rel="icon" href="{home}favicon.svg">', FONT,
-            f'<script src="{home}assets/count.js" defer></script>']  # anonymous usage counts (assets/count.js)
+            f'<script src="{home}assets/count.js" defer></script>',  # anonymous usage counts (assets/count.js)
+            f'<link rel="manifest" href="{home}manifest.webmanifest"><link rel="apple-touch-icon" href="{home}assets/app/apple-touch-icon.png">',
+            f'<script src="{home}assets/varro.js" defer></script>']  # search (the / key) and the offline app (assets/varro.js)
     if "/labs/" in rel:  # challenge links, send this step, the flag; in <head> so it runs before the lab's engine
         head.append(f'<script src="{home}assets/together.js"></script>')
     if 'name="viewport"' not in s:

@@ -10,6 +10,9 @@ UNIC study tools in one site: https://nikolasneofytou.github.io/varro/
 
 - `plan/`: Countdown. Each course's final date (from the UNIC portal, or set by the student) becomes a few study tasks a day (3 by default, 2–5), linked to the labs: a first pass through every topic, a second from memory, mocks and one-offs once, then reviews and the night before. The course whose final is nearest with the most left gets the most slots. Today's tasks stay fixed once dealt; what isn't done rolls on. A task ticks itself when its lab records a finished activity that day (`stoa:due`, or the PHYS-150 mock's results). The home page shows today's tasks. All in `assets/plan.js`, stored on the device in `stoa:plan`; `?today=YYYY-MM-DD` tries another day.
 
+- Search: press `/` (or Ctrl K) on any page, or the Search button in its bar: courses, hub topics, every lab activity and exam problem, Diakrita figures, the tools. `assets/varro.js`, over `assets/search-index.js`.
+- The app: `manifest.webmanifest` + `sw.js` make Varro installable (Install button on the home page; iPhone: Share, Add to Home Screen) and save the whole site on the device, KaTeX included, so it works offline. Pages are network-first, files cache-first; a new version replaces the saved copy when it installs.
+
 Plain static files, no build step. House rules: light theme only, as little text as possible.
 
 - The front door (`assets/plan.js` too). The home page asks a new visitor once, "Which courses are you taking?" (`VPLAN.mine`, `#mine`); the answer is the planner's own "not taking it" marks, so Today, the plan and the home list (theirs first, the rest dimmed under "Other courses") all follow it. Each course hub has one button for the next unfinished topic in study order (`VPLAN.start`, `#start`: Start here, then Continue, then the course's review) and "Send to a classmate" (the phone's share sheet, or the link copied). Shared links show a picture: `assets/share/<course>.jpg`, named in each page's `og:image`.
@@ -17,6 +20,7 @@ Plain static files, no build step. House rules: light theme only, as little text
 ## Tools
 
 - `python3 tools/stoa_shell.py`: adds the shared Varro bar (Varro › course › page) and head tags to the pages listed in it. Run it after copying in a fresh build of Diakrita, Hodos or a lab. Diakrita comes from its `dist/local.html` (the one with the phone viewport), not `dist/index.html`.
+- `node tools/site_index.mjs`: rebuilds `assets/search-index.js` and `assets/precache.js` (what search finds, what the offline app saves, and its version). Run it after any change to the site; CI fails when they're stale.
 - `node tools/share_cards.mjs`: draws the 1200 × 630 link-preview cards in `assets/share/` from the home page's mark, cameos and course figures. Rerun it when a course is added or renamed, then `python3 tools/stoa_shell.py`.
 - `node tools/check.mjs`: every page on a phone, no script errors, no sideways scroll, no broken local links. Runs on every push (`.github/workflows/check.yml`).
 - `python3 src/labs/build.py`: builds the generated labs from `src/labs/` (one engine, one style, one file of activities per lab): Sets, Relations and Functions into `math-101/labs/`; Recursion, Structures and 2D arrays into `comp-113/labs/` (these also get `cs.js` and `cs.css`: code listings, the call stack, structs and grids as glass); the PHYS-150 labs into `phys-150/labs/` (these run on `phys-engine.js` with `phys.js` scene pieces and `phys.css`); the MATH-195 labs into `math-195/labs/` (the same engine, plus `calc.js` graph panels). Then it reapplies the shell.

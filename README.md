@@ -12,9 +12,12 @@ UNIC study tools in one site: https://nikolasneofytou.github.io/varro/
 
 Plain static files, no build step. House rules: light theme only, as little text as possible.
 
+- The front door (`assets/plan.js` too). The home page asks a new visitor once, "Which courses are you taking?" (`VPLAN.mine`, `#mine`); the answer is the planner's own "not taking it" marks, so Today, the plan and the home list (theirs first, the rest dimmed under "Other courses") all follow it. Each course hub has one button for the next unfinished topic in study order (`VPLAN.start`, `#start`: Start here, then Continue, then the course's review) and "Send to a classmate" (the phone's share sheet, or the link copied). Shared links show a picture: `assets/share/<course>.jpg`, named in each page's `og:image`.
+
 ## Tools
 
 - `python3 tools/stoa_shell.py`: adds the shared Varro bar (Varro › course › page) and head tags to the pages listed in it. Run it after copying in a fresh build of Diakrita, Hodos or a lab. Diakrita comes from its `dist/local.html` (the one with the phone viewport), not `dist/index.html`.
+- `node tools/share_cards.mjs`: draws the 1200 × 630 link-preview cards in `assets/share/` from the home page's mark, cameos and course figures. Rerun it when a course is added or renamed, then `python3 tools/stoa_shell.py`.
 - `node tools/check.mjs`: every page on a phone, no script errors, no sideways scroll, no broken local links. Runs on every push (`.github/workflows/check.yml`).
 - `python3 src/labs/build.py`: builds the generated labs from `src/labs/` (one engine, one style, one file of activities per lab): Sets, Relations and Functions into `math-101/labs/`; Recursion, Structures and 2D arrays into `comp-113/labs/` (these also get `cs.js` and `cs.css`: code listings, the call stack, structs and grids as glass); the PHYS-150 labs into `phys-150/labs/` (these run on `phys-engine.js` with `phys.js` scene pieces and `phys.css`); the MATH-195 labs into `math-195/labs/` (the same engine, plus `calc.js` graph panels). Then it reapplies the shell.
 - `python3 tools/comp113_pointers.py SRC`: rebuilds `comp-113/labs/pointers-lab.html` from the Pointer Plate (`university` repo, `.../comp-113-programming-principles-2/personal_files/midterm/pointer-plate-b-alt.html`): Agora styles, a full page for the Varro bar, personal wording made general. It stops if a sentence it rewords has moved. `node src/labs/test.cjs` taps through every activity of every generated lab (and draws every PHYS-150 scene at 40 moments, looking for NaN) (set `KATEX_DIR` to a local KaTeX `dist/` if cdnjs is blocked).
@@ -24,7 +27,7 @@ Plain static files, no build step. House rules: light theme only, as little text
 `assets/count.js` sends anonymous counts to GoatCounter (no cookies, no IDs, nothing stored on the device): page views,
 and lab events as short paths: `open/`, `done/`, `clean/`, `left/<lab>/<activity>/<i>-of-<N>` (where people stop),
 `miss/<lab>/<activity>/step-<i>` (wrong first taps), `gap/` and `gap-closed/` (named misunderstandings), `due/shown/` and
-`due/open/` (Due today). It hooks what the engines already do, so the labs need no changes; `tools/stoa_shell.py` adds it
+`due/open/` (Due today), `pick/<courses>` (the home page's course choice), `start/<course>/<topic>` (a hub's Start button) and `share/<course>`. It hooks what the engines already do, so the labs need no changes; `tools/stoa_shell.py` adds it
 to every page it dresses, and the home page, hubs and 404 load it by hand. It is off until `SITE` in the file is set,
 on localhost and in automated browsers. Open any page with `#no-count` to stop counting your own device (`#count` undoes it).
 

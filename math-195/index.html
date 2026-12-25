@@ -5,9 +5,16 @@
 <meta name="claude:search" content="A Calculus I study hub on a white Swiss page with cobalt accents and a live secant-to-tangent animation. Students open labs on limits, continuity and the derivative, watch each idea animate, predict the next moment, then type answers and derivatives that are checked by value. It also links a Riemann sums animation.">
 <link rel="icon" href="../favicon.svg">
 <meta name="description" content="Calculus you can watch: MATH-195 Calculus I as labs. Limits, continuity and the derivative with Watch, Predict and Your turn, answers typed, plus Riemann sums.">
-<meta property="og:title" content="MATH-195 · Varro">
-<meta property="og:description" content="Limits, continuity and the derivative: watch it, predict it, then type it.">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800;900&display=swap" rel="stylesheet">
+<meta property="og:title" content="MATH-195 · Calculus I by doing">
+<meta property="og:description" content="Limits, continuity and the derivative: watch it, predict it, then type the answer. Free, no sign-up.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Varro">
+<meta property="og:url" content="https://nikolasneofytou.github.io/varro/math-195/">
+<meta property="og:image" content="https://nikolasneofytou.github.io/varro/assets/share/math-195.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#ffffff">
 <style>
 /* VOICE: plain, exact, quick
@@ -127,6 +134,7 @@ h1{font-size:clamp(44px,6.4vw,76px)}
   <figcaption class="cap"><span id="hcap">The secant through two points</span><a href="#der">The derivative ›</a></figcaption>
  </figure>
 </section>
+<div id="start" data-course="math-195" data-share="MATH-195 calculus: limits, continuity and derivatives you practise by typing the answer. Free, no sign-up." hidden></div>
 <div id="due" data-course="math-195" hidden></div>
 <a class="playb" href="playground/"><span class="pg" aria-hidden="true"><svg viewBox="0 0 30 30" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 24C10 24 12 6 27 5"/><path d="M5 26L27 10" stroke-width="1.4"/><circle cx="16" cy="13" r="2.6" fill="currentColor"/></svg></span><span><b>Function playground</b><small>Type any f(x), drag the tangent, check your derivative or limit.</small></span><em>›</em></a>
 
@@ -205,5 +213,5 @@ function tick(now){if(t0===null)t0=now;let t=((now-t0)/1000)*0.9;t=t%(TE+1.6);fr
 if(motion)requestAnimationFrame(tick);else frame(TE);
 }
 </script><script src="../assets/ascii-bg.js" data-ramp=" ··:-+×=→∞∂√πΣ∫" defer></script>
-<script src="../assets/due.js" defer></script>
+<script src="../assets/plan.js" defer></script><script src="../assets/due.js" defer></script>
 </body></html>

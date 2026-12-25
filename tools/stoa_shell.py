@@ -106,6 +106,8 @@ def apply(rel, trail, title, desc):
             f'<script src="{home}assets/count.js" defer></script>',  # anonymous usage counts (assets/count.js)
             f'<link rel="manifest" href="{home}manifest.webmanifest"><link rel="apple-touch-icon" href="{home}assets/app/apple-touch-icon.png">',
             f'<script src="{home}assets/varro.js" defer></script>']  # search (the / key) and the offline app (assets/varro.js)
+    if "/labs/" in rel:  # challenge links, send this step, the flag; in <head> so it runs before the lab's engine
+        head.append(f'<script src="{home}assets/together.js"></script>')
     if 'name="viewport"' not in s:
         head.append('<meta name="viewport" content="width=device-width,initial-scale=1">')
     if desc and 'name="description"' not in s:
@@ -114,6 +116,9 @@ def apply(rel, trail, title, desc):
         head.append(f'<meta property="og:title" content="{html.escape(title)} · Varro">')
         head.append(f'<meta property="og:description" content="{html.escape(desc)}">')
         head.append(f'<meta property="og:url" content="{SITE}{rel.replace("index.html", "")}">')
+        # the picture a shared link shows (WhatsApp, iMessage): the course's card, made by tools/share_cards.mjs
+        card = rel.split("/")[0] if (ROOT / "assets/share" / (rel.split("/")[0] + ".jpg")).exists() else "varro"
+        head.append(f'<meta property="og:type" content="website"><meta property="og:site_name" content="Varro"><meta property="og:image" content="{SITE}assets/share/{card}.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image">')
     headblk = block("head", "".join(head)) + "\n"
     if not re.search(r"<html[^>]*\blang=", s):
         s = re.sub(r"<html(?=[\s>])", '<html lang="en"', s, count=1)

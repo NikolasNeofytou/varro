@@ -73,7 +73,7 @@
 .vs-b kbd{font:800 11px Inter,sans-serif;color:#777;border:1px solid #CCC;padding:0 5px}
 @media(hover:none){.vs-b kbd{display:none}}`;
   const LENS = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L21 21"/></svg>';
-  const style = () => { if (document.getElementById('vs-css')) return; const s = document.createElement('style'); s.id = 'vs-css'; s.textContent = CSS; document.head.appendChild(s); };
+  const style = () => { if (document.getElementById('vsearch-css')) return; const s = document.createElement('style'); s.id = 'vsearch-css'; s.textContent = CSS; document.head.appendChild(s); };
   function draw() {
     const q = inp.value; hits = find(q); sel = 0;
     list.innerHTML = hits.length ? hits.map((r, i) => `<li><a href="${BASE + r.h}" id="vs-${i}" role="option" aria-selected="${i === 0}"><span>${mark(r.t, q)}</span><small>${esc(r.w)}</small></a></li>`).join('') : `<li class="no">Nothing for “${esc(q)}”. Try a topic, a course code or a question number.</li>`;

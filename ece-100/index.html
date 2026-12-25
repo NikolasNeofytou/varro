@@ -4,9 +4,16 @@
 <title>ECE-100 · Varro</title>
 <link rel="icon" href="../favicon.svg">
 <meta name="description" content="ECE-100 Electric Circuits I: Hodos, the whole course step by step, and labs you can watch, predict and solve, starting with first-order RL circuits.">
-<meta property="og:title" content="ECE-100 · Varro">
-<meta property="og:description" content="Circuits you can watch: Hodos, and an RL lab where the inductor current rises, decays and switches.">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800;900&display=swap" rel="stylesheet">
+<meta property="og:title" content="ECE-100 · Circuits, step by step">
+<meta property="og:description" content="Nodal, mesh, Thévenin and RL circuits solved one step at a time, with exam problems to try. Free, no sign-up.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Varro">
+<meta property="og:url" content="https://nikolasneofytou.github.io/varro/ece-100/">
+<meta property="og:image" content="https://nikolasneofytou.github.io/varro/assets/share/ece-100.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#ffffff">
 <style>
 /* VOICE: plain, exact, quick
@@ -126,6 +133,7 @@ h1{font-size:clamp(44px,6.4vw,76px)}
   <figcaption class="cap"><span id="hcap">The current rises, the voltage falls</span><a href="#rl">RL circuits ›</a></figcaption>
  </figure>
 </section>
+<div id="start" data-course="ece-100" data-share="ECE-100 circuits solved one step at a time, with exam problems to try. Free, no sign-up." hidden></div>
 <div id="due" data-course="ece-100" hidden></div>
 <a class="playb" href="sim/"><span class="pg" aria-hidden="true"><svg viewBox="0 0 30 30" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 24C9 24 9 6 15 6C21 6 21 24 27 24"/><path d="M3 15H27" stroke-width="1" opacity=".5"/></svg></span><span><b>Simulator</b><small>Every RL circuit live: tap the switch, watch iL and vL on the scope.</small></span><em>›</em></a>
 
@@ -197,5 +205,5 @@ function tick(now){if(t0===null)t0=now;let t=((now-t0)/1000)*0.9;t=t%(TE+1.4);fr
 if(motion)requestAnimationFrame(tick);else frame(2.2);
 }
 </script><script src="../assets/ascii-bg.js" data-ramp=" ··:-+~=∿ΩμτωΣ∫" defer></script>
-<script src="../assets/due.js" defer></script><script src="../assets/count.js" defer></script>
+<script src="../assets/plan.js" defer></script><script src="../assets/due.js" defer></script><script src="../assets/count.js" defer></script>
 </body></html>

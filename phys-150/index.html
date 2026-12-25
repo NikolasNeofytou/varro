@@ -4,9 +4,16 @@
 <title>PHYS-150 · Varro</title>
 <link rel="icon" href="../favicon.svg">
 <meta name="description" content="Mechanics you can watch: PHYS-150 General Physics I, Lectures 1–8, as tap-through labs with Watch, Predict and Your turn.">
-<meta property="og:title" content="PHYS-150 · Varro">
-<meta property="og:description" content="Mechanics you can watch: vectors, motion, Newton's laws, energy and momentum, one tap at a time.">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800;900&display=swap" rel="stylesheet">
+<meta property="og:title" content="PHYS-150 · Mechanics you can watch">
+<meta property="og:description" content="Every lecture as a tap-through lab, plus a timed mock final with fresh numbers. Free, no sign-up.">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Varro">
+<meta property="og:url" content="https://nikolasneofytou.github.io/varro/phys-150/">
+<meta property="og:image" content="https://nikolasneofytou.github.io/varro/assets/share/phys-150.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#ffffff">
 <style>
 /* VOICE: plain, exact, quick
@@ -125,6 +132,7 @@ h1{font-size:clamp(44px,6.4vw,76px)}
   <figcaption class="cap"><span id="hcap">uₓ stays, the upward part shrinks</span><a href="#proj">Projectiles ›</a></figcaption>
  </figure>
 </section>
+<div id="start" data-course="phys-150" data-share="PHYS-150 mechanics: every lecture as a tap-through lab, plus a timed mock final. Free, no sign-up." hidden></div>
 <div id="due" data-course="phys-150" hidden></div>
 <a class="playb" href="labs/mock-lab.html" id="mockb"><span class="pg" aria-hidden="true"><svg viewBox="0 0 30 30" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="15" cy="16" r="10"/><path d="M15 10v6l4 3M12 3h6"/></svg></span><span><b>Mock final</b><small id="mocks">A timed paper of whole exam problems, fresh numbers every time.</small></span><em>›</em></a>
 <script>try{const r=JSON.parse(localStorage.getItem('p150mock:results')||'[]')[0],p=JSON.parse(localStorage.getItem('p150mock:paper')||'null');const m=document.getElementById('mocks');if(p&&!p.end)m.textContent='A paper is running. Tap to go back to it.';else if(r)m.textContent='Last paper: '+r.got+'/'+r.of+'. Fresh numbers every time.';}catch(e){}</script>
@@ -212,5 +220,5 @@ function tick(now){if(t0===null)t0=now;let t=((now-t0)/1000)*0.8;const L=TF+1.2;
 if(motion)requestAnimationFrame(tick);else frame(TF/2);
 }
 </script><script src="../assets/ascii-bg.js" data-ramp=" ··:-+×=→↑ΔθωμΣ∫" defer></script>
-<script src="../assets/due.js" defer></script><script src="../assets/count.js" defer></script>
+<script src="../assets/plan.js" defer></script><script src="../assets/due.js" defer></script><script src="../assets/count.js" defer></script>
 </body></html>

@@ -100,7 +100,7 @@ def apply(rel, trail, title, desc):
         s = strip(s, n)
     depth = rel.count("/")
     home = "../" * depth or "./"
-    crumbs = [f'<a href="{home}"><img src="{home}assets/varro/mark.webp" alt="" width="19" height="26"><b>VARRO</b></a>'] + [f'<i>›</i><a href="{h}">{html.escape(n)}</a>' for n, h in trail]
+    crumbs = [f'<a href="{home}"><img src="{home}assets/varro/mark-small.svg" alt="" width="26" height="26"><b>VARRO</b></a>'] + [f'<i>›</i><a href="{h}">{html.escape(n)}</a>' for n, h in trail]
     crumbs.append(f'<i>›</i><span aria-current="page">{html.escape(title)}</span>')
     bar = block("bar", f'<nav id="stoa-bar" aria-label="Varro">{"".join(crumbs)}</nav>{GLASS_DEFS}') + "\n"
     head = [f"<style>{CSS}{EXTRA.get(rel, '')}</style>",

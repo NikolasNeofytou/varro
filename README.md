@@ -25,7 +25,8 @@ Plain static files, no build step. House rules: light theme only, as little text
 
 - `python3 tools/stoa_shell.py`: adds the shared Varro bar (Varro › course › page) and head tags to the pages listed in it. Run it after copying in a fresh build of Diakrita, Hodos or a lab. Diakrita comes from its `dist/local.html` (the one with the phone viewport), not `dist/index.html`.
 - `node tools/site_index.mjs`: rebuilds `assets/search-index.js` and `assets/precache.js` (what search finds, what the offline app saves, and its version). Run it after any change to the site; CI fails when they're stale.
-- `node tools/share_cards.mjs`: draws the 1200 × 630 link-preview cards in `assets/share/` from the home page's mark, cameos and course figures. Rerun it when a course is added or renamed, then `python3 tools/stoa_shell.py`.
+- `node tools/marks.mjs`: draws the mark, the five course marks, the home picture and the app icons, all from one file (see The marks).
+- `node tools/share_cards.mjs`: draws the 1200 × 630 link-preview cards in `assets/share/` from those marks. Rerun it when a course is added or renamed, then `python3 tools/stoa_shell.py`.
 - `node tools/check.mjs`: every page on a phone, no script errors, no sideways scroll, no broken local links. Runs on every push (`.github/workflows/check.yml`).
 - `python3 src/labs/build.py`: builds the generated labs from `src/labs/` (one engine, one style, one file of activities per lab): Sets, Relations and Functions into `math-101/labs/`; Recursion, Structures and 2D arrays into `comp-113/labs/` (these also get `cs.js` and `cs.css`: code listings, the call stack, structs and grids as glass); the PHYS-150 labs into `phys-150/labs/` (these run on `phys-engine.js` with `phys.js` scene pieces and `phys.css`); the MATH-195 labs into `math-195/labs/` (the same engine, plus `calc.js` graph panels). Then it reapplies the shell.
 - Sketch it (`src/labs/sketch.js`, in every lab on the PHYS engine): a step that carries `sketch: {x, y, f, checks, over?}` has the learner draw the curve freehand, left to right. It is checked by named features (where it starts, where it crosses zero, straight or not, rings or not; helpers in `SK`), not by pixel distance; two misses show the true curve. First uses, each the last step of a Your turn: the u–t line of a throw off a cliff (PHYS-150 Free fall), f′ drawn under f (MATH-195 The slope, everywhere), the decaying i_L (ECE-100 RL, The switch opens) and the ringing v_C of a step response (ECE-100 RLC).
@@ -56,6 +57,13 @@ Same numbers on every phone: each run draws from its own seed. `Math.random` is 
 ## The name
 
 The site was called Stoa until December 2026. Its tools keep their `stoa_` names and the `stoa:` markers and storage keys, so
-students' saved progress carries over. The mark and the course cameos (`assets/varro/`) are AI-generated (GPT Image, via
-Higgsfield) from Nikolas's own briefs and picks; the study and its job ids are in the `apelles` repo,
-`studies/2026-12-13-varro-mark/`. The home frieze is drawn live from that picture in maths characters.
+students' saved progress carries over.
+
+## The marks
+
+Redrawn on 1 January 2027 by the rule Cinna's arches and Ludi's planes share: one hue stepped from ink to chalk, flat nested
+shapes that run off the edge, one small thing at the centre (here gold). Varro's is an open book, its pages stacked and meeting in
+a V, with the star of the motto above it. Each course has a shape of its own: sets inside sets (MATH-101), a lamp's flame
+(ECE-100), the area under higher powers of x (MATH-195), a call inside a call (COMP-113), one throw after another (PHYS-150).
+Under about 40px use `mark-small.svg`, which keeps three pages and the star. The source is `tools/marks.mjs`; the cameo-glass
+marks they replace (December 2026) are in git history and in the `apelles` repo, `studies/2026-12-13-varro-mark/`.

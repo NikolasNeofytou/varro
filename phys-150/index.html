@@ -74,6 +74,7 @@ h2{font:900 15px Inter,sans-serif;margin:40px 0 0;padding-bottom:10px;border-bot
 .acts .w::before{content:"";display:inline-block;width:0;height:0;border-left:7px solid var(--red);border-top:4.5px solid transparent;border-bottom:4.5px solid transparent;margin-right:7px;vertical-align:0}
 button:focus-visible,a:focus-visible{outline:3px solid var(--red);outline-offset:2px}
 .foot{color:var(--mut);font-size:13px;margin-top:30px;max-width:72ch}
+.hm{display:block;width:96px;height:96px;margin:0 0 22px}@media(max-width:780px){.hm{display:none}}
 @media(max-width:780px){.hero{grid-template-columns:1fr;gap:16px;padding-top:24px}}
 @media(max-width:420px){.q{grid-template-columns:40px 44px minmax(0,1fr) 30px;gap:4px 10px}.q .num{font-size:28px}.q .g{width:44px;height:44px}.q .ring{width:30px;height:30px}}
 /* LAPTOP (14 Dec 2026): from 1100px the page is 1280px wide (1440px from 1700px), topics in three columns. Nothing changes under 1100px. */
@@ -121,9 +122,10 @@ h1{font-size:clamp(44px,6.4vw,76px)}
 </style><link rel="manifest" href="../manifest.webmanifest"><link rel="apple-touch-icon" href="../assets/app/apple-touch-icon.png"><script src="../assets/varro.js" defer></script></head><body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs><radialGradient id="gbead" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="#fff"/><stop offset=".55" stop-color="#EEF2FD"/><stop offset="1" stop-color="#C3D2F7"/></radialGradient><radialGradient id="gbeadOn" cx="35%" cy="28%" r="80%"><stop offset="0" stop-color="#A9BEF8"/><stop offset=".45" stop-color="#1F4FE0"/><stop offset="1" stop-color="#14389F"/></radialGradient><radialGradient id="gsheen" cx="34%" cy="24%" r="62%"><stop offset="0" stop-color="#fff" stop-opacity=".85"/><stop offset=".6" stop-color="#fff" stop-opacity=".12"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient><linearGradient id="gpane" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".97"/><stop offset="1" stop-color="#DCE5FB" stop-opacity=".85"/></linearGradient><filter id="gsh" x="-40%" y="-40%" width="180%" height="180%"><feDropShadow dx="0" dy="2" stdDeviation="2.4" flood-color="#1F4FE0" flood-opacity=".28"/></filter><filter id="gsoft" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dx="0" dy="4" stdDeviation="6" flood-color="#1F4FE0" flood-opacity=".18"/></filter></defs></svg>
 <div class="wrap">
-<header class="mast"><b><a href="../" class="home"><img src="../assets/varro/mark.webp" alt="" width="22" height="30">VARRO</a> <span class="sep">›</span> PHYS-150</b><span>General Physics I</span></header>
+<header class="mast"><b><a href="../" class="home"><img src="../assets/varro/mark-small.svg" alt="" width="28" height="28">VARRO</a> <span class="sep">›</span> PHYS-150</b><span>General Physics I</span></header>
 <section class="hero">
  <div>
+  <img class="hm" src="../assets/varro/phys150.svg" alt="" width="96" height="96">
   <h1>Mechanics<em>.</em></h1>
   <p class="lede">Watch it move, predict it, then solve it. Lectures 1–8, for the final on 14 January.</p>
  </div>

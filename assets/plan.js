@@ -15,14 +15,14 @@
      tasks in study order: [id, title, what to do, link from the site root, how it ticks itself] ---- */
   const C = [
     { c: 'ece-100', name: 'Circuits', date: '2027-01-13', time: '08:30', hub: 'ece-100/', review: 'Exam P2, new numbers', rhref: 'ece-100/#rl-w4', t: [
-      ['hodos-dc', 'Nodal and mesh', 'Hodos, Q1 to Q4', 'ece-100/hodos/', null],
-      ['hodos-th', 'Thévenin, dependent sources', 'Hodos, Q5 and Q6', 'ece-100/hodos/', null],
+      ['hodos-dc', 'Nodal and mesh', 'Hodos, Q1 to Q4', 'ece-100/hodos/#q1/solve', null],
+      ['hodos-th', 'Thévenin, dependent sources', 'Hodos, Q5 and Q6', 'ece-100/hodos/#q5', null],
       ['rl-rise', 'RL: the current rises', 'Watch, predict, your turn', 'ece-100/#rl-w0', 'ece-100/labs/rl-lab.html#rise'],
       ['rl-decay', 'RL: the switch opens', 'Watch, predict, your turn', 'ece-100/#rl-w1', 'ece-100/labs/rl-lab.html#decay'],
       ['rl-tau', 'What τ does', 'Watch, predict, your turn', 'ece-100/#rl-w2', 'ece-100/labs/rl-lab.html#tau'],
       ['rl-twice', 'Two switchings', 'Watch, predict, your turn', 'ece-100/#rl-w3', 'ece-100/labs/rl-lab.html#twice'],
       ['rl-p2', 'Exam problem P2', 'Whole problem, marks per part', 'ece-100/#rl-w4', 'ece-100/labs/rl-lab.html#x-p2'],
-      ['hodos-first', 'First-order circuits', 'Hodos, switch to switch', 'ece-100/hodos/', null],
+      ['hodos-first', 'First-order circuits', 'Hodos, switch to switch', 'ece-100/hodos/#rc-step/solve', null],
       ['rlc-cases', 'RLC: three ways to settle', 'Watch, predict, your turn', 'ece-100/#rlc-w0', 'ece-100/labs/rlc-lab.html#cases'],
       ['rlc-start', 'RLC: the first instant', 'Watch, predict, your turn', 'ece-100/#rlc-w1', 'ece-100/labs/rlc-lab.html#start'],
       ['rlc-scope', 'RLC: read the scope', 'Watch, predict, your turn', 'ece-100/#rlc-w2', 'ece-100/labs/rlc-lab.html#scope'],
@@ -47,12 +47,12 @@
       ['fn', 'Functions and pigeonhole', 'Q8, Q9, k|B| + 1', 'math-101/#y8', 'math-101/labs/exam1-lab.html#x-'],
       ['logic', 'Truth tables', 'Tautology, equivalence', 'math-101/#q1', 'math-101/labs/exam-lab.html#x-q1'],
       ['ind', 'Induction', 'Sums and divisibility', 'math-101/#q2', 'math-101/labs/exam-lab.html#x-q2'],
-      ['proof', 'Direct proof, contradiction', 'In the notes’ phrasing', 'math-101/#more1', null],
+      ['proof', 'Direct proof, contradiction', 'In the notes’ phrasing', 'math-101/labs/direct-contradiction-lab.html#next', null],
       ['euclid', 'Euclid + s, t', 'New numbers every time', 'math-101/#q3', 'math-101/labs/exam-lab.html#x-q3'],
       ['euler', 'Kₙ, Euler, Dirac, faces', 'Handshake and 3f ≤ 2e', 'math-101/#q5', 'math-101/labs/exam-lab.html#x-q'],
       ['dijk', 'Dijkstra', 'Box = order | label', 'math-101/#q6', 'math-101/labs/exam-lab.html#x-q6'],
       ['krus', 'Kruskal', 'Plus the interval for x', 'math-101/#q7', 'math-101/labs/exam-lab.html#x-q7'],
-      ['iso', 'Matrices, isomorphism, trees', 'Graphs, part 3', 'math-101/#more2', null],
+      ['iso', 'Matrices, isomorphism, trees', 'Graphs, part 3', 'math-101/labs/graphs3-lab.html#next', null],
       ['mq1', 'Mock final, quick', '3 problems, 45 min', 'math-101/labs/mock-lab.html', ['math101mock', 'quick'], 'once'],
       ['stats', 'Statistics', 'Lists, tables, classes', 'math-101/#s1', 'math-101/labs/stats-lab.html#x-s'],
       ['limg', 'Limits from a graph', 'One-sided, continuity', 'math-101/#g1', 'math-101/labs/graph-lab.html#x-g'],
@@ -64,7 +64,7 @@
       ['ar1', '1D arrays', 'Min, max, totals', 'comp-113/#ar1', 'comp-113/labs/arrays1d-lab.html#'],
       ['arr', '2D arrays', 'Rows, columns, diagonals', 'comp-113/#arr', 'comp-113/labs/arrays2d-lab.html#'],
       ['str', 'C-strings', 'Boxes to the \\0', 'comp-113/#str-w0', null],
-      ['ptr', 'Pointers', '*p + 1, swap, new and delete', 'comp-113/#ptr', null],
+      ['ptr', 'Pointers', '*p + 1, swap, new and delete', 'comp-113/#ptr-w0', null],
       ['st', 'Structures', 'Dot or arrow', 'comp-113/#st', 'comp-113/labs/structs-lab.html#'],
       ['rec', 'Recursion', 'The stack down and back up', 'comp-113/#rec', 'comp-113/labs/recursion-lab.html#'],
       ['play', 'Write a whole program', 'In the playground', 'comp-113/playground/', null, 'end']] },
@@ -75,9 +75,17 @@
       ['der', 'The derivative', 'Secant, rules, slope', 'math-195/#der', 'math-195/labs/derivative-lab.html#'],
       ['hw2', 'HW2 derivatives', 'Ex 1 and Ex 7', 'math-195/#der-w4', 'math-195/labs/derivative-lab.html#x-hw2'],
       ['riem', 'Riemann sums', 'Rectangles to area', 'math-195/riemann/', null, 'once']] }];
+  /* a task opens a question, not a lab's menu (2 Jan 2027): a whole lab opens on the first activity not done yet (#next),
+     a plate on Predict; the second pass opens Your turn, from memory (#again, -t). src/labs/next.js answers #next and
+     #again. MATH-101's links and the exam problems already open one question each, so they stay. */
+  const ask = (co, t, again) => {
+    const [page, act] = typeof t[4] === 'string' ? t[4].split('#') : []; if (!page || co.c === 'math-101' || /^x-/.test(act)) return t[3];
+    return page + '#' + (!act ? (again ? 'again' : 'next') : act + (again ? '-t' : '-p'));
+  };
   /* two passes: learn every topic, then come back to it from memory (spacing); mocks and one-offs once; 'end' items last */
   C.forEach((co) => {
-    const one = co.t.filter((t) => t[5] !== 'end'), two = one.filter((t) => !t[5]).map((t) => [t[0] + '2', t[1] + ', again', /exam|hw|q\d/i.test(t[0] + t[1]) ? 'Again, new numbers' : 'Again, from memory: your turn first', t[3], t[4], 'again']);
+    const one = co.t.filter((t) => t[5] !== 'end'), two = one.filter((t) => !t[5]).map((t) => [t[0] + '2', t[1] + ', again', /exam|hw|q\d/i.test(t[0] + t[1]) ? 'Again, new numbers' : 'Again, from memory: your turn first', ask(co, t, 1), t[4], 'again']);
+    one.forEach((t) => { t[3] = ask(co, t); });
     co.t = one.concat(two, co.t.filter((t) => t[5] === 'end'));
   });
   const CODE = (c) => c.toUpperCase();
@@ -154,7 +162,7 @@
     if (g === 1 || g === 2) return (g === 1) === even ? { id, co, title: 'Review: Due today', sub: 'What the labs scheduled for ' + CODE(co.c), href: co.hub, m: null, rev: 1 }
       : { id, co, title: co.review, sub: 'Review', href: co.rhref, m: null, rev: 1 };
     const L = co.t.filter((t) => !t[5]), t = L[(num(ds) * 3 + g) % L.length]; // a third look at one topic, a different one each day
-    return { id, co, title: t[1] + ', once more', sub: 'Your turn only, no watching', href: t[3], m: null, rev: 1 };
+    return { id, co, title: t[1] + ', once more', sub: 'Your turn only, no watching', href: ask(co, t, 1), m: null, rev: 1 };
   }
   const isDone = (S, t) => !!S.done[t.id] || (t.co && auto(t.m));
   const tick = (S, id, on) => { if (on) S.done[id] = TODAY; else delete S.done[id]; save(S); };

@@ -105,8 +105,8 @@
   });
 
   /* an activity opened straight from an address (#id), e.g. from Due today */
-  const first = location.hash.slice(1);
-  if (first && first !== 'no-count' && first !== 'count') addEventListener('load', () => { if (location.hash.slice(1) === first) opened(decodeURIComponent(first)); });
+  const first = location.hash.slice(1), pick = first === 'next' || first === 'again'; // #next and #again: the lab chooses which (src/labs/next.js)
+  if (first && first !== 'no-count' && first !== 'count') addEventListener('load', () => { const now = location.hash.slice(1); if (pick ? now && now !== first : now === first) opened(decodeURIComponent(now)); });
 
   /* Due today on the home page and hubs (assets/due.js fills #due and unhides it) */
   addEventListener('load', () => {

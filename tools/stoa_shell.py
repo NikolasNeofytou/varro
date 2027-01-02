@@ -140,6 +140,8 @@ def apply(rel, trail, title, desc):
     if rel in OLD_LABS:  # last in <head>, so it wins over the lab's own styles
         css = (ROOT / "src" / "labs" / "style.css").read_text()
         wide = (ROOT / "src" / "labs" / "wide.js").read_text()  # laptop two-pane layout, as in the generated labs
+        # the one Next button and #next, as in the generated labs (they have no Due today queue)
+        wide += "</script><script>const DUE={btn:()=>''};" + (ROOT / "src" / "labs" / "next.js").read_text() + "addEventListener('DOMContentLoaded',()=>NEXT.old());"
         theme = block("theme", f"<style>{css}\n:root{{{OLD_LABS[rel]}}}\n.sub,.facts,.menu small{{display:none}}th,td,p,span,div,small,b,strong,li,label,input,select{{font-family:inherit}}*{{border-radius:0!important}}.menu button{{border:0!important;border-bottom:1px solid var(--line)!important;box-shadow:none!important;background:none!important}}.opts button,.tog button{{box-shadow:none!important}}</style><script>{wide}</script>") + "\n"
         i = s.index("</head>")
         s = s[:i] + theme + s[i:]

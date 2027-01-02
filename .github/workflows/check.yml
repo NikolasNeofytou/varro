@@ -14,6 +14,7 @@ jobs:
       - run: npx playwright install --with-deps chromium
       - run: node tools/check.mjs
       - run: node tools/taps_test.mjs
+      - run: node tools/mock_habits_test.mjs
       - name: Search index and offline list are up to date (run node tools/site_index.mjs)
         run: node tools/site_index.mjs && git diff --exit-code assets/search-index.js assets/precache.js
       - name: The ECE-100 mock's answers agree with its circuits

@@ -298,6 +298,18 @@ a.next{display:flex;align-items:center;justify-content:center;text-decoration:no
 .mq.on .mk{color:var(--acc)}.mq.on small{color:var(--acc)}
 .mq.dn{cursor:default}.mq.dn .mt b{color:var(--mut)}.mq.dn .mk{color:var(--acc)}
 .mq:not(.dn):hover .mt b{color:var(--acc)}.mq:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+button.mrow{width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);color:var(--ink);cursor:pointer;min-height:48px}button.mrow:hover span{color:var(--acc)}
+.mguess{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:14px}
+.mguess button,.msure button,.wrow button{min-height:44px;padding:0 2px;border:1.5px solid var(--ink);background:#fff;color:var(--ink);font:800 13px Inter,system-ui,sans-serif;cursor:pointer}.mguess button{min-height:56px;font-size:18px}
+.mguess button:hover,.msure button:hover,.wrow button:hover{border-color:var(--acc);color:var(--acc)}
+.msure button[aria-pressed=true],.wrow button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
+.msure{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:14px 0}.msure span{grid-column:1/-1;font:700 14px Inter,system-ui,sans-serif;color:var(--mut)}
+.mgot{font:800 17px Inter,system-ui,sans-serif;margin:-8px 0 14px}
+.wrow{padding:10px 0 12px;border-bottom:1px solid var(--line)}.wrow a{display:block;position:relative;padding:6px 48px 10px 0;color:var(--ink);text-decoration:none;font:600 15px/1.3 Inter,system-ui,sans-serif}.wrow a b{font-weight:900;color:var(--acc);margin-right:4px}.wrow a em{position:absolute;right:0;top:6px;font-style:normal;font-weight:900;color:var(--bad,#C8102E)}
+.wrow>div{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}.wrow button{font-size:12.5px;letter-spacing:-.01em}
+.wsum{margin:16px 0}.wsum div{display:grid;grid-template-columns:72px minmax(0,1fr) 28px;gap:10px;align-items:center;padding:5px 0;font:700 14px Inter,system-ui,sans-serif}.wsum i{height:8px;background:linear-gradient(90deg,var(--acc) var(--p),transparent var(--p))}.wsum b{text-align:right;font-variant-numeric:tabular-nums}
+.wtext{width:100%;min-height:150px;font:500 14px/1.4 Inter,system-ui,sans-serif;border:1.5px solid var(--ink);padding:10px}
+.mguess button:focus-visible,.msure button:focus-visible,.wrow button:focus-visible,.wrow a:focus-visible,button.mrow:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 .mrev{border-top:1px solid var(--ink);margin-top:14px}
 .mr summary{list-style:none}.mr summary::-webkit-details-marker{display:none}
 .mparts{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}
@@ -3137,8 +3149,8 @@ function exam(e, X, mode = 'x', M = null) {
       return;
     }
     const st = X.steps[S.i]; slipped = false;
-    app.innerHTML = top(`<div class="bar"><i style="width:${(100 * S.i) / N}%"></i></div><span class="cnt">${S.i}/${N}</span>`) + `<div class="card">${fig(st.state, st)}${paper(st.part)}${sheet()}<div class="q"><span class="part">(${st.part})</span>${st.q}</div>${ansHTML(st)}</div>`;
-    document.getElementById('back').onclick = back; keep();
+    app.innerHTML = top(`<div class="bar"><i style="width:${(100 * S.i) / N}%"></i></div><span class="cnt">${S.i}/${N}</span>`) + `<div class="card">${fig(st.state, st)}${paper(st.part)}${sheet()}${M && !S.i ? sureHTML(S) : ''}<div class="q"><span class="part">(${st.part})</span>${st.q}</div>${ansHTML(st)}</div>`;
+    document.getElementById('back').onclick = back; keep(); if (M && !S.i) sureWire(S, M.save);
     ansBind(st, (g, soft) => { const gp = (soft || !slipped) && note(g); if (gp) { hit.add(gp); S.hit = [...hit]; } if (!slipped && !soft) { lost[st.part] = (lost[st.part] || 0) + 1; slipped = true; } if (M) M.save(); }, () => {
       if (st.line) lines.push([st.part, st.line]);
       if (st.after) { const f = app.querySelector('.xfig'); if (f) f.outerHTML = fig(st.after); }
@@ -3237,8 +3249,9 @@ function mockMenu() {
   const res = mld(RK, []), K = LAB.mock.kinds;
   const avg = (pre) => { const E = LAB.exams.filter((e) => e.id.startsWith(pre)); return E.reduce((a, e) => a + e.make(false).marks, 0) / (E.length || 1); };
   const marksOf = (v) => Math.round(v.pick ? v.pick.reduce((a, [pre, n]) => a + n * avg(pre), 0) : v.n * avg(''));
-  app.innerHTML = `<h1>${LAB.title}</h1><p class="msub">Whole exam problems, fresh numbers every time, marked part by part.</p>${gapMenu()}<div class="mkinds">${Object.entries(K).map(([k, v]) => `<button type="button" class="mkind" data-m="${k}"><b>${v.name}</b><span>${v.n} problems · ~${marksOf(v)} marks · ${v.min} min</span><em>›</em></button>`).join('')}</div><button type="button" class="next ghost" id="pr">Print a paper with its answer key</button>${res.length ? `<h2 class="exh">Your papers</h2><div class="mres">${res.slice(0, 8).map((r) => `<div class="mrow"><span>${new Date(r.at).toLocaleDateString(undefined, { day: 'numeric', month: 'short' })} · ${K[r.kind] ? K[r.kind].name : r.kind}</span><b>${r.got}/${r.of}</b><i style="--p:${Math.round((100 * r.got) / r.of)}%"></i></div>`).join('')}</div>` : ''}`;
-  app.querySelectorAll('.mkind').forEach((b) => (b.onclick = () => { const P2 = newPaper(b.dataset.m); mst(PK, P2); paperView(P2); }));
+  app.innerHTML = `<h1>${LAB.title}</h1><p class="msub">Whole exam problems, fresh numbers every time, marked part by part.</p>${gapMenu()}<div class="mkinds">${Object.entries(K).map(([k, v]) => `<button type="button" class="mkind" data-m="${k}"><b>${v.name}</b><span>${v.n} problems · ~${marksOf(v)} marks · ${v.min} min</span><em>›</em></button>`).join('')}</div><button type="button" class="next ghost" id="pr">Print a paper with its answer key</button>${res.length ? `<h2 class="exh">Your papers</h2><div class="mres">${res.slice(0, 8).map((r) => `<${r.seed === undefined ? 'div class="mrow"' : `button type="button" class="mrow" data-at="${r.at}" aria-label="Open the review"`}><span>${new Date(r.at).toLocaleDateString(undefined, { day: 'numeric', month: 'short' })} · ${K[r.kind] ? K[r.kind].name : r.kind}${r.p ? ` · guessed ${r.p}%` : ''}${r.seed === undefined ? '' : ' ›'}</span><b>${r.got}/${r.of}</b><i style="--p:${Math.round((100 * r.got) / r.of)}%"></i></${r.seed === undefined ? 'div' : 'button'}>`).join('')}</div>` : ''}`;
+  app.querySelectorAll('.mkind').forEach((b) => (b.onclick = () => guessFirst(b.dataset.m)));
+  app.querySelectorAll('.mrow[data-at]').forEach((b) => (b.onclick = () => reopen(+b.dataset.at)));
   document.getElementById('pr').onclick = () => printPaper(newPaper('full'));
   app.querySelectorAll('.gaps button').forEach((b) => (b.onclick = () => start(b.dataset.k)));
   history.replaceState(null, '', location.pathname + location.search);
@@ -3265,19 +3278,65 @@ function mockMenuIdle(Pp) {
 function handIn(Pp, timeUp) {
   clearInterval(tick); stopAll();
   const PS = probs(Pp), of = PS.reduce((a, p) => a + p.X.marks, 0), tot = PS.reduce((a, p) => a + got(p.X, Pp.S[p.e.id]), 0);
-  const used = Math.min(Pp.min * 60e3, Date.now() - Pp.t0), hit = new Set(PS.flatMap((p) => (Pp.S[p.e.id] || {}).hit || []).filter((g) => LAB.gaps[g]));
+  const used = Math.min(Pp.min * 60e3, (Pp.end || Date.now()) - Pp.t0), hit = new Set(PS.flatMap((p) => (Pp.S[p.e.id] || {}).hit || []).filter((g) => LAB.gaps[g]));
   if (!Pp.end) {
     Pp.end = Date.now(); mst(PK, null);
-    const res = mld(RK, []); res.unshift({ at: Pp.end, kind: Pp.kind, got: tot, of, ids: Pp.ids }); mst(RK, res.slice(0, 30));
+    const res = mld(RK, []), S = {}; for (const id in Pp.S) { const { i, lost, hit: h, sure } = Pp.S[id]; S[id] = { i, lost, hit: h, sure }; }
+    Pp.why = {}; if (timeUp) lostParts(PS, Pp).forEach((l) => { if (l.un) Pp.why[l.key] = 'time'; }); // never reached, and the clock ran out
+    res.unshift({ at: Pp.end, kind: Pp.kind, got: tot, of, ids: Pp.ids, p: Pp.p, seed: Pp.seed, min: Pp.min, t0: Pp.t0, S, up: !!timeUp, why: Pp.why });
+    res.slice(5).forEach((r) => { delete r.seed; delete r.S; }); // the last five reviews can be opened again
+    mst(RK, res.slice(0, 30));
     PS.forEach(({ e, X }) => { const S = Pp.S[e.id]; if (S) DUE.done('x-' + e.id, e.title + ' · Exam', got(X, S) >= 0.9 * X.marks); });
   }
   const pct = Math.round((100 * tot) / of);
-  app.innerHTML = `<div class="top"><button id="back" type="button">‹ Menu</button><span class="ptitle">${LAB.mock.kinds[Pp.kind].name}</span></div><div class="card">${timeUp ? '<div class="trap"><b>Time.</b> The paper was handed in when the clock ran out.</div>' : ''}<div class="score">${tot}/${of}</div><p class="msub">${pct}% · ${mmss(used)} used of ${Pp.min} min</p><div class="mrev">${PS.map(({ e, X, k }) => { const S = Pp.S[e.id]; const ln = X.steps.filter((s) => s.line); let h = '', lp = ''; for (const s of ln) { if (s.part !== lp) { h += `<h4>(${s.part})</h4>`; lp = s.part; } h += `<p>${s.line}</p>`; } return `<details class="mr"><summary><span class="pn">${String(k + 1).padStart(2, '0')}</span><span class="mt"><b>${e.title}</b><span class="mparts">${partsGot(X, S).map(([l, g2, m]) => `<i class="${g2 === m ? 'ok' : g2 ? 'pp' : 'no'}">(${l}) ${g2}/${m}</i>`).join('')}</span></span><span class="mk">${got(X, S)}/${X.marks}</span></summary><div class="ptext">${X.text}</div>${X.fig(X.steps[0].state)}<div class="sheet">${h}</div>${X.trap ? `<div class="trap"><b>The trap.</b> ${X.trap}</div>` : ''}<button type="button" class="next ghost" data-x="${e.id}">Try this one again, new numbers</button></details>`; }).join('')}</div>${broke(hit)}<button type="button" class="next" id="again">New paper</button><button type="button" class="next ghost" id="pr">Print this paper with its answer key</button></div>`;
+  app.innerHTML = `<div class="top"><button id="back" type="button">‹ Menu</button><span class="ptitle">${LAB.mock.kinds[Pp.kind].name}</span></div><div class="card">${timeUp ? '<div class="trap"><b>Time.</b> The paper was handed in when the clock ran out.</div>' : ''}<div class="score">${tot}/${of}</div><p class="msub">${pct}% · ${mmss(used)} used of ${Pp.min} min</p>${guessHTML(Pp, pct)}<div id="why"></div><div class="mrev">${PS.map(({ e, X, k }) => { const S = Pp.S[e.id]; const ln = X.steps.filter((s) => s.line); let h = '', lp = ''; for (const s of ln) { if (s.part !== lp) { h += `<h4>(${s.part})</h4>`; lp = s.part; } h += `<p>${s.line}</p>`; } return `<details class="mr"><summary><span class="pn">${String(k + 1).padStart(2, '0')}</span><span class="mt"><b>${e.title}</b><span class="mparts">${partsGot(X, S).map(([l, g2, m]) => `<i class="${g2 === m ? 'ok' : g2 ? 'pp' : 'no'}">(${l}) ${g2}/${m}</i>`).join('')}</span></span><span class="mk">${got(X, S)}/${X.marks}</span></summary><div class="ptext">${X.text}</div>${X.fig(X.steps[0].state)}<div class="sheet">${h}</div>${X.trap ? `<div class="trap"><b>The trap.</b> ${X.trap}</div>` : ''}<button type="button" class="next ghost" data-x="${e.id}">Try this one again, new numbers</button></details>`; }).join('')}</div>${broke(hit)}<button type="button" class="next" id="again">New paper</button><button type="button" class="next ghost" id="pr">Print this paper with its answer key</button></div>`;
   document.getElementById('back').onclick = mockMenu;
-  document.getElementById('again').onclick = () => { const P2 = newPaper(Pp.kind); mst(PK, P2); paperView(P2); };
+  document.getElementById('again').onclick = () => guessFirst(Pp.kind);
   document.getElementById('pr').onclick = () => printPaper(Pp);
+  whyWire(Pp, PS, { tot, of, pct, used });
   app.querySelectorAll('.mr button[data-x]').forEach((b) => (b.onclick = () => start('x-' + b.dataset.x, true)));
   wireBroke(); history.replaceState(null, '', location.pathname + location.search);
+}
+/* ---- Exam habits around a mock (2 Jan 2027): guess your mark before the clock starts, say how sure you are as a problem
+   opens (optional, one tap, never in the way), and after it give every lost mark a cause. All of it stays in this
+   device's results ('<lab>:results'): p = guessed %, S[id].sure, why = { '<id>/<part>': cause }. Nothing is counted. ---- */
+const WHY = { concept: ['Concept', 'Read that idea again, then write it on a blank page from memory.'], setup: ['Set-up', 'Practise first lines only: what is given, what is asked, which method.'], algebra: ['Algebra', 'Write one step per line, and put the answer back in to check it.'], misread: ['Misread', 'Underline what is asked before you start. Read it again before you hand in.'], time: ['Time', 'Easy marks first. Over time on one? Leave a gap and move on.'] };
+const SURE = ['Sure', 'Think so', 'Guessing'];
+const plain = (t) => String(t).replace(/<[^>]*>/g, '').replace(/\$/g, '');
+function guessFirst(kind) {
+  const go = (p) => { const P2 = newPaper(kind); if (p) P2.p = p; mst(PK, P2); paperView(P2); };
+  if (window.LAB_FAST) return go();
+  const K = LAB.mock.kinds[kind];
+  stopAll(); clearInterval(tick);
+  app.innerHTML = `<div class="top"><button id="back" type="button">‹ Menu</button><span class="ptitle">${K.name} · ${K.min} min</span></div><div class="card"><div class="q">What mark will you get?</div><p class="msub">Your tap starts the clock.</p><div class="mguess">${[40, 50, 55, 60, 65, 70, 75, 80, 85, 90, 95, 100].map((n) => `<button type="button" data-p="${n}">${n}%</button>`).join('')}</div><button type="button" class="next ghost" id="nog">Start without a guess</button></div>`;
+  document.getElementById('back').onclick = mockMenu;
+  app.querySelectorAll('.mguess button').forEach((b) => (b.onclick = () => go(+b.dataset.p)));
+  document.getElementById('nog').onclick = () => go();
+}
+const sureHTML = (S) => `<div class="msure" role="group" aria-label="How sure are you?"><span>How sure are you?</span>${SURE.map((l, k) => `<button type="button" data-s="${k}" aria-pressed="${S.sure === k}">${l}</button>`).join('')}</div>`;
+function sureWire(S, save) { app.querySelectorAll('.msure button').forEach((b) => (b.onclick = () => { S.sure = +b.dataset.s; save(); app.querySelectorAll('.msure button').forEach((c) => c.setAttribute('aria-pressed', c === b)); })); }
+/* every part that lost marks; un = never finished */
+const lostParts = (PS, Pp) => PS.flatMap(({ e, X, k }) => { const S = Pp.S[e.id]; return partsGot(X, S).filter(([, g, m]) => g < m).map(([l, g, m]) => ({ key: e.id + '/' + l, k, l, n: m - g, title: e.title, un: !(S && S.i > X.steps.map((s) => s.part).lastIndexOf(l)) })); });
+function guessHTML(Pp, pct) {
+  const d = pct - Pp.p;
+  return Pp.p ? `<p class="mgot">You guessed ${Pp.p}%. ${Math.abs(d) <= 3 ? 'Close: you know where you stand.' : d < 0 ? `${-d} too high.` : `${d} too low.`}</p>` : '';
+}
+function reopen(at) { const r = mld(RK, []).find((x) => x.at === at); if (r && r.S) handIn({ ...r, end: r.at }, r.up); }
+function whyWire(Pp, PS, { tot, of, pct, used }) {
+  const el = document.getElementById('why'), L = lostParts(PS, Pp), why = Pp.why || {};
+  const sums = () => Object.keys(WHY).map((w) => [w, L.filter((l) => why[l.key] === w).reduce((a, l) => a + l.n, 0)]).filter((x) => x[1]).sort((a, b) => b[1] - a[1]);
+  const sureLost = PS.filter(({ e, X }) => (Pp.S[e.id] || {}).sure === 0 && got(X, Pp.S[e.id]) < 0.9 * X.marks);
+  const text = () => `${document.title.split(' · ').slice(1, 2).join('')} mock, ${LAB.mock.kinds[Pp.kind].name.toLowerCase()}, ${new Date(Pp.end).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}. ${Pp.p ? `Guessed ${Pp.p}%, got` : 'Got'} ${pct}% (${tot}/${of}) in ${mmss(used)} of ${Pp.min} min.${L.length ? '\nLost: ' + (sums().map(([w, n]) => `${WHY[w][0].toLowerCase()} ${n}`).join(', ') || 'no causes yet') + '\n' + L.map((l) => `Q${l.k + 1}(${l.l}) ${plain(l.title)}: -${l.n}, ${why[l.key] ? WHY[why[l.key]][0].toLowerCase() : 'no cause yet'}`).join('\n') : ''}`;
+  const sum = () => { const s = sums(), n = L.filter((l) => !why[l.key]).length, most = s[0]; return s.length ? `<div class="wsum">${s.map(([w, m]) => `<div><span>${WHY[w][0]}</span><i style="--p:${Math.round((100 * m) / most[1])}%"></i><b>${m}</b></div>`).join('')}</div>${n ? '' : `<div class="trap"><b>Most marks: ${WHY[most[0]][0].toLowerCase()}.</b> ${WHY[most[0]][1]}</div>`}` : ''; };
+  el.innerHTML = `${sureLost.length ? `<div class="trap"><b>Sure, but lost marks.</b> ${sureLost.map(({ e, k }) => `${k + 1}. ${e.title}`).join(', ')}</div>` : ''}${L.length ? `<h2 class="exh">Why did each mark go?</h2><div class="wrows">${L.map((l, n) => `<div class="wrow"><a href="#" data-q="${l.k}"><b>${l.k + 1}(${l.l})</b> ${l.title}<em>−${l.n}</em></a><div role="group" aria-label="Cause">${Object.keys(WHY).map((w) => `<button type="button" data-n="${n}" data-w="${w}" aria-pressed="${why[l.key] === w}">${WHY[w][0]}</button>`).join('')}</div></div>`).join('')}</div><div id="wsum">${sum()}</div>` : ''}<button type="button" class="next ghost" id="wcopy">Copy my result</button>`;
+  el.querySelectorAll('.wrow button').forEach((b) => (b.onclick = () => {
+    const key = L[+b.dataset.n].key; if (why[key] === b.dataset.w) delete why[key]; else why[key] = b.dataset.w;
+    const res = mld(RK, []), r = res.find((x) => x.at === Pp.end); if (r) { r.why = why; mst(RK, res); }
+    b.parentNode.querySelectorAll('button').forEach((c) => c.setAttribute('aria-pressed', why[key] === c.dataset.w)); document.getElementById('wsum').innerHTML = sum();
+  }));
+  el.querySelectorAll('.wrow a').forEach((a) => (a.onclick = (ev) => { ev.preventDefault(); const d = app.querySelectorAll('.mrev .mr')[+a.dataset.q]; d.open = true; d.scrollIntoView({ block: 'start' }); }));
+  const c = document.getElementById('wcopy');
+  c.onclick = async () => { try { await navigator.clipboard.writeText(text()); c.textContent = 'Copied'; } catch (e) { const t = document.createElement('textarea'); t.className = 'wtext'; t.readOnly = true; t.value = text(); c.replaceWith(t); t.select(); } };
 }
 /* print: the paper as it would be handed out, then the answer key on a new page */
 function printPaper(Pp) {

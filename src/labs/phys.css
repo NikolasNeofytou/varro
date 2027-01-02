@@ -176,6 +176,18 @@
 .mq.on .mk{color:var(--acc)}.mq.on small{color:var(--acc)}
 .mq.dn{cursor:default}.mq.dn .mt b{color:var(--mut)}.mq.dn .mk{color:var(--acc)}
 .mq:not(.dn):hover .mt b{color:var(--acc)}.mq:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+button.mrow{width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);color:var(--ink);cursor:pointer;min-height:48px}button.mrow:hover span{color:var(--acc)}
+.mguess{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:14px}
+.mguess button,.msure button,.wrow button{min-height:44px;padding:0 2px;border:1.5px solid var(--ink);background:#fff;color:var(--ink);font:800 13px Inter,system-ui,sans-serif;cursor:pointer}.mguess button{min-height:56px;font-size:18px}
+.mguess button:hover,.msure button:hover,.wrow button:hover{border-color:var(--acc);color:var(--acc)}
+.msure button[aria-pressed=true],.wrow button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#fff}
+.msure{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:14px 0}.msure span{grid-column:1/-1;font:700 14px Inter,system-ui,sans-serif;color:var(--mut)}
+.mgot{font:800 17px Inter,system-ui,sans-serif;margin:-8px 0 14px}
+.wrow{padding:10px 0 12px;border-bottom:1px solid var(--line)}.wrow a{display:block;position:relative;padding:6px 48px 10px 0;color:var(--ink);text-decoration:none;font:600 15px/1.3 Inter,system-ui,sans-serif}.wrow a b{font-weight:900;color:var(--acc);margin-right:4px}.wrow a em{position:absolute;right:0;top:6px;font-style:normal;font-weight:900;color:var(--bad,#C8102E)}
+.wrow>div{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}.wrow button{font-size:12.5px;letter-spacing:-.01em}
+.wsum{margin:16px 0}.wsum div{display:grid;grid-template-columns:72px minmax(0,1fr) 28px;gap:10px;align-items:center;padding:5px 0;font:700 14px Inter,system-ui,sans-serif}.wsum i{height:8px;background:linear-gradient(90deg,var(--acc) var(--p),transparent var(--p))}.wsum b{text-align:right;font-variant-numeric:tabular-nums}
+.wtext{width:100%;min-height:150px;font:500 14px/1.4 Inter,system-ui,sans-serif;border:1.5px solid var(--ink);padding:10px}
+.mguess button:focus-visible,.msure button:focus-visible,.wrow button:focus-visible,.wrow a:focus-visible,button.mrow:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 .mrev{border-top:1px solid var(--ink);margin-top:14px}
 .mr summary{list-style:none}.mr summary::-webkit-details-marker{display:none}
 .mparts{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}

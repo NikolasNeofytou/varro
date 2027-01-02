@@ -49,6 +49,9 @@ h2 .cnt{color:var(--red)}
 .allb{margin-top:18px;width:100%;min-height:52px;border:1px solid var(--ink);background:var(--bg);font:800 15px Inter,sans-serif;cursor:pointer;color:var(--ink)}
 .allb:hover{border-color:var(--red);color:var(--red)}
 button:focus-visible,a:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.dnote{margin:18px 0 0;padding:12px 14px;border-left:4px solid #C8102E;background:#FAFAFA;font-weight:600;font-size:15px;max-width:64ch}
+.ddue{margin:14px 0 0;font-size:14px;font-weight:600;color:var(--mut)}.ddue b{color:var(--ink);font-weight:800}
+@media(min-width:1100px){.runs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));column-gap:40px}}
 .foot{color:var(--mut);font-size:13px;margin-top:30px;max-width:64ch}
 @media(max-width:520px){.co{grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"n d" "a a" "b b"}.co .cact{justify-content:flex-start}}
 @media(min-width:1100px){.wrap{max-width:1180px;padding:0 48px 64px}
@@ -58,7 +61,7 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--red);outline-offset
 <div class="wrap">
 <header class="mast"><b><a href="../" class="home"><img src="../assets/varro/mark-small.svg" alt="" width="28" height="28">VARRO</a> <span class="sep">›</span> Countdown</b><span>Kept on this device</span></header>
 <main id="vplan" data-page="1"></main>
-<p class="foot">Dates from the UNIC portal; the exam period may still change, so tap a date to fix it. Tasks tick themselves when you finish them in a lab, or tap the circle. What you don't finish moves to the next days.</p>
+<p class="foot">Student-made, not an official timetable. Tap a date to set or change it on this device. Tasks tick themselves when you finish them in a lab, or tap the circle. What you don't finish moves to the next days.</p>
 </div>
 <script src="../assets/plan.js"></script>
 <script>VPLAN.page(document.getElementById('vplan'), '../')</script>

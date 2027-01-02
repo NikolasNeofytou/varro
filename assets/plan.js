@@ -11,10 +11,37 @@
    pulls a new one in; whatever is left over rolls into the next days. Add ?today=YYYY-MM-DD to try another day. */
 (() => {
   const K = 'stoa:plan', DAY = 864e5;
-  /* ---- the courses: final date (from the UNIC portal; null = not out yet, the student sets it), the hub, and the
+  /* ---- EXAM DATES: the one place to change them. A date with sure: false is never counted down to or planned around;
+     it shows as "not confirmed" beside the old date. When the university confirms one, put the date and time in and set
+     sure: true; when all are, set note to ''. A date the student sets on their own device always wins. ---- */
+  const DATES = {
+    note: 'Exam dates are <b>not confirmed</b>. Students expect the first finals from the week of Monday 18 January, but that is not an official announcement. Check with the university.',
+    finals: {
+      'ece-100': { date: '2027-01-13', time: '08:30', sure: false },
+      'phys-150': { date: '2027-01-14', time: '18:30', sure: false } },
+    due: [{ c: 'comp-113', what: 'Project due', date: '2027-01-15', time: '23:59', sure: false }] };
+  /* ---- THE RUN-UP: one step a day until the first finals, for any student (2 Jan 2027). [date, title, what to do, course
+     (left out if the student isn't taking it), link from the site root]. Past its last day the whole block goes away. ---- */
+  const RUN = [
+    ['2027-01-03', 'MATH-101 mock', 'Full paper, timed. Guess your mark first.', 'math-101', 'math-101/labs/mock-lab.html'],
+    ['2027-01-04', 'COMP-113, timed', 'Two hours of code on paper. Trace it before you run it.', 'comp-113', 'comp-113/'],
+    ['2027-01-05', 'MATH-195, timed', 'Two hours of homework problems, no notes.', 'math-195', 'math-195/'],
+    ['2027-01-06', 'ECE-100 mock', 'Full paper, timed. Guess your mark first.', 'ece-100', 'ece-100/labs/mock-lab.html'],
+    ['2027-01-07', 'PHYS-150 mock', 'Full paper, timed. Guess your mark first.', 'phys-150', 'phys-150/labs/mock-lab.html'],
+    ['2027-01-08', 'Rank your courses', 'By marks lost. The worst one goes first.'],
+    ['2027-01-09', 'Worst course, day 1', 'The topics that cost you most.'],
+    ['2027-01-10', 'Worst course, day 2', 'Mixed problems, no notes.'],
+    ['2027-01-11', 'Second worst, day 1', 'The topics that cost you most.'],
+    ['2027-01-12', 'Second worst, day 2', 'Mixed problems, no notes.'],
+    ['2027-01-13', 'Third, day 1', 'The topics that cost you most.'],
+    ['2027-01-14', 'Third, day 2', 'Last day for new theory.'],
+    ['2027-01-15', 'Spare day', 'Catch up on anything you missed.'],
+    ['2027-01-16', 'Your mistakes again', 'Every problem you lost marks on, on blank paper.'],
+    ['2027-01-17', 'Light day', 'One page per course from memory, then sleep.']];
+  /* ---- the courses: final date (from DATES; none = not out yet, the student sets it), the hub, and the
      tasks in study order: [id, title, what to do, link from the site root, how it ticks itself] ---- */
   const C = [
-    { c: 'ece-100', name: 'Circuits', date: '2027-01-13', time: '08:30', hub: 'ece-100/', review: 'Mock final, new paper', rhref: 'ece-100/labs/mock-lab.html', t: [
+    { c: 'ece-100', name: 'Circuits', hub: 'ece-100/', review: 'Mock final, new paper', rhref: 'ece-100/labs/mock-lab.html', t: [
       ['hodos-dc', 'Nodal and mesh', 'Hodos, Q1 to Q4', 'ece-100/hodos/#q1/solve', null],
       ['hodos-th', 'Thévenin, dependent sources', 'Hodos, Q5 and Q6', 'ece-100/hodos/#q5', null],
       ['rl-rise', 'RL: the current rises', 'Watch, predict, your turn', 'ece-100/#rl-w0', 'ece-100/labs/rl-lab.html#rise'],
@@ -32,7 +59,7 @@
       ['sim', 'Build a circuit', 'In the simulator', 'ece-100/sim/', null, 'once'],
       ['mf1', 'Mock final, full', '7 problems, 120 min', 'ece-100/labs/mock-lab.html', ['ece100mock', 'full'], 'once'],
       ['mf2', 'Mock final, full again', 'A fresh paper, after the second pass', 'ece-100/labs/mock-lab.html', ['ece100mock', 'full'], 'end']] },
-    { c: 'phys-150', name: 'Mechanics', date: '2027-01-14', time: '18:30', hub: 'phys-150/', review: 'Mock final, new paper', rhref: 'phys-150/labs/mock-lab.html', t: [
+    { c: 'phys-150', name: 'Mechanics', hub: 'phys-150/', review: 'Mock final, new paper', rhref: 'phys-150/labs/mock-lab.html', t: [
       ['vec', 'Vectors', 'Watch, predict, your turn', 'phys-150/#vec', 'phys-150/labs/vectors-lab.html#'],
       ['line', 'Straight line', 'Watch, predict, your turn', 'phys-150/#line', 'phys-150/labs/line-lab.html#'],
       ['proj', 'Projectiles', 'Watch, predict, your turn', 'phys-150/#proj', 'phys-150/labs/projectile-lab.html#'],
@@ -44,7 +71,7 @@
       ['mom', 'Momentum', 'Watch, predict, your turn', 'phys-150/#mom', 'phys-150/labs/momentum-lab.html#'],
       ['mf1', 'Mock final, full', '6 problems, 120 min', 'phys-150/labs/mock-lab.html', ['p150mock', 'full'], 'once'],
       ['mf2', 'Mock final, full again', 'A fresh paper, after the second pass', 'phys-150/labs/mock-lab.html', ['p150mock', 'full'], 'end']] },
-    { c: 'math-101', name: 'Discrete maths', date: null, time: '', hub: 'math-101/', review: 'Mock final, new paper', rhref: 'math-101/labs/mock-lab.html', t: [
+    { c: 'math-101', name: 'Discrete maths', hub: 'math-101/', review: 'Mock final, new paper', rhref: 'math-101/labs/mock-lab.html', t: [
       ['sets', 'Sets and Venn', 'Q1 to Q3', 'math-101/#y1', 'math-101/labs/exam1-lab.html#x-q'],
       ['rel', 'Relations', 'Classify, closures, Hasse', 'math-101/#y5', 'math-101/labs/exam1-lab.html#x-q'],
       ['fn', 'Functions and pigeonhole', 'Q8, Q9, k|B| + 1', 'math-101/#y8', 'math-101/labs/exam1-lab.html#x-'],
@@ -61,7 +88,7 @@
       ['limg', 'Limits from a graph', 'One-sided, continuity', 'math-101/#g1', 'math-101/labs/graph-lab.html#x-g'],
       ['mf1', 'Mock final, full', '8 problems, 120 min', 'math-101/labs/mock-lab.html', ['math101mock', 'full'], 'once'],
       ['mf2', 'Mock final, full again', 'A fresh paper, after the second pass', 'math-101/labs/mock-lab.html', ['math101mock', 'full'], 'end']] },
-    { c: 'comp-113', name: 'C++', date: null, time: '', hub: 'comp-113/', review: 'Write it in the playground', rhref: 'comp-113/playground/', t: [
+    { c: 'comp-113', name: 'C++', hub: 'comp-113/', review: 'Write it in the playground', rhref: 'comp-113/playground/', t: [
       ['loop', 'Loops', 'What prints, find the bug', 'comp-113/#loop', 'comp-113/labs/loops-lab.html#'],
       ['fn', 'Functions', 'Value, reference, globals', 'comp-113/#fn', 'comp-113/labs/functions-lab.html#'],
       ['ar1', '1D arrays', 'Min, max, totals', 'comp-113/#ar1', 'comp-113/labs/arrays1d-lab.html#'],
@@ -71,7 +98,7 @@
       ['st', 'Structures', 'Dot or arrow', 'comp-113/#st', 'comp-113/labs/structs-lab.html#'],
       ['rec', 'Recursion', 'The stack down and back up', 'comp-113/#rec', 'comp-113/labs/recursion-lab.html#'],
       ['play', 'Write a whole program', 'In the playground', 'comp-113/playground/', null, 'end']] },
-    { c: 'math-195', name: 'Calculus I', date: null, time: '', hub: 'math-195/', review: 'HW problems, new numbers', rhref: 'math-195/', t: [
+    { c: 'math-195', name: 'Calculus I', hub: 'math-195/', review: 'HW problems, new numbers', rhref: 'math-195/', t: [
       ['lim', 'Limits', '0/0, one side, infinity', 'math-195/#lim', 'math-195/labs/limits-lab.html#'],
       ['hw1', 'HW1 limits', 'Five limits, typed', 'math-195/#lim-w5', 'math-195/labs/limits-lab.html#x-hw1'],
       ['cont', 'Continuity', 'Pieces, find k, breaks', 'math-195/#cont', 'math-195/labs/continuity-lab.html#'],
@@ -91,6 +118,7 @@
     one.forEach((t) => { t[3] = ask(co, t); });
     co.t = one.concat(two, co.t.filter((t) => t[5] === 'end'));
   });
+  C.forEach((co) => { const f = DATES.finals[co.c]; co.date = f && f.sure ? f.date : null; co.time = f && f.sure ? f.time : ''; co.old = f && !f.sure ? f.date : null; });
   const CODE = (c) => c.toUpperCase();
   /* ---- dates: plain 'YYYY-MM-DD' local days, counted in whole days ---- */
   const pad = (n) => String(n).padStart(2, '0');
@@ -191,6 +219,11 @@
   }));
   const style = () => { if (!document.getElementById('vp-css')) { const s = document.createElement('style'); s.id = 'vp-css'; s.textContent = CSS; document.head.appendChild(s); } };
 
+  /* ---- the run-up: the days still worth showing, for the courses this student takes ---- */
+  const runUp = (S) => (TODAY > RUN[RUN.length - 1][0] ? [] : RUN.filter((r) => !r[3] || !S.off[r[3]]));
+  const runRow = (r, base) => { const in1 = `<span class="rd">${nice(r[0])}</span><span><b>${r[1]}</b><small>${r[2]}</small></span>`, c = `rr${r[0] < TODAY ? ' past' : r[0] === TODAY ? ' now' : ''}`; return r[4] ? `<a class="${c}" href="${base + r[4]}">${in1}<em aria-hidden="true">→</em></a>` : `<div class="${c}">${in1}</div>`; };
+  const RCSS = `.rr{display:grid;grid-template-columns:84px minmax(0,1fr) 24px;gap:12px;align-items:center;min-height:60px;padding:9px 0;border-bottom:1px solid #E3E3E3;color:#111;text-decoration:none}.rr .rd{font:800 14px Inter,system-ui,sans-serif;color:#777}.rr b{display:block;font:800 17px/1.25 Inter,system-ui,sans-serif;letter-spacing:-.01em}.rr small{display:block;font:600 13px/1.35 Inter,system-ui,sans-serif;color:#777;margin-top:2px}.rr em{font:800 20px Inter,sans-serif;font-style:normal;color:#1F4FE0}a.rr:hover b{color:#1F4FE0}a.rr:focus-visible{outline:3px solid #1F4FE0;outline-offset:2px}.rr.past{opacity:.45}.rr.now .rd{color:#1F4FE0}`;
+
   /* ---- the home page: today's tasks and the nearest final ---- */
   function mini(el, base = '') {
     style(); const S0 = load(); if (!picked(S0)) { el.hidden = true; return; } // a new visitor is asked for their courses first
@@ -198,6 +231,8 @@
     const next = A.slice().sort((a, b) => daysTo(S, a) - daysTo(S, b))[0];
     const today = days[0];
     const css = `#plan{margin:28px 0 8px;border-top:2px solid #111;padding-top:12px}#plan .ph{display:flex;align-items:baseline;justify-content:space-between;gap:12px}#plan h2{font:900 22px Inter,system-ui,sans-serif;letter-spacing:-.02em;margin:0}#plan .pn{font:800 15px Inter,sans-serif;color:#777;white-space:nowrap}#plan .pn b{font:900 22px Inter,sans-serif;color:#1F4FE0;margin-right:4px}#plan .fin{font:800 17px Inter,sans-serif;padding:16px 0;border-bottom:1px solid #E3E3E3}#plan .all{display:inline-block;margin-top:10px;padding:10px 0;font:800 15px Inter,sans-serif;color:#1F4FE0;text-decoration:none}#plan .all:focus-visible{outline:3px solid #1F4FE0;outline-offset:2px}`;
+    const step = next ? null : runUp(S).find((r) => r[0] >= TODAY); // no confirmed date yet: the run-up's step
+    if (step) { el.innerHTML = `<style>${css}${RCSS}</style><div class="ph"><h2>${step[0] === TODAY ? 'Today' : 'Next'}</h2><span class="pn">Exam dates not confirmed</span></div>${runRow(step, base)}<a class="all" href="${base}plan/">Full plan ›</a>`; el.hidden = false; return; }
     if (!next) { el.innerHTML = `<style>${css}</style><div class="ph"><h2>Countdown</h2></div><a class="all" href="${base}plan/">Set your finals, get a plan ›</a>`; el.hidden = false; return; }
     const dn = daysTo(S, next);
     const fin = today && today.finals.length ? `<div class="fin">Final today: ${today.finals.map((co) => CODE(co.c) + (co.time ? ' ' + co.time : '')).join(', ')}. Good luck.</div>` : '';
@@ -319,24 +354,33 @@
       const next = A.slice().sort((a, b) => daysTo(S, a) - daysTo(S, b))[0];
       const dn = next ? daysTo(S, next) : null;
       const hero = next ? `<h1>${dn}<em>.</em></h1><p class="lede">${dn === 1 ? 'day' : 'days'} to ${CODE(next.c)}, ${nice(dateOf(S, next))}${next.time ? ' at ' + next.time : ''}. ${S.n} tasks a day until your last final.</p>`
-        : `<h1>Plan<em>.</em></h1><p class="lede">Set the dates of your finals below. Varro turns them into ${S.n} tasks a day.</p>`;
+        : `<h1>Plan<em>.</em></h1><p class="lede">Set a final’s date once it is confirmed. Varro turns it into ${S.n} tasks a day.</p>`;
+      const run = runUp(S), due = DATES.due.filter((x) => !S.off[x.c] && x.date >= TODAY);
       const courses = C.map((co) => {
         const ds = dateOf(S, co), off = !!S.off[co.c], d = ds ? num(ds) - T0 : null;
         const tot = co.t.length, dn2 = co.t.filter((t) => isDone(S, task(fullId(co, t)))).length;
         const past = ds && d < 0;
-        return `<div class="co${off ? ' off' : ''}${ds ? '' : ' unset'}" data-c="${co.c}"><div class="cn"><b>${CODE(co.c)}</b><small>${co.name}</small></div>
-<div class="cd">${off ? '<span class="dl">Not taking it</span>' : ds ? `<span class="big">${past ? '✓' : d === 0 ? 'Today' : d}</span><span class="dl">${past ? 'done' : d === 0 ? '' : d === 1 ? 'day' : 'days'}</span>` : '<span class="dl">Date not out yet</span>'}</div>
+        return `<div class="co${off ? ' off' : ''}${ds ? '' : ' unset'}" data-c="${co.c}"><div class="cn"><b>${CODE(co.c)}</b><small>${co.name}${!off && !ds && co.old ? ` · was ${nice(co.old)}` : ''}</small></div>
+<div class="cd">${off ? '<span class="dl">Not taking it</span>' : ds ? `<span class="big">${past ? '✓' : d === 0 ? 'Today' : d}</span><span class="dl">${past ? 'done' : d === 0 ? '' : d === 1 ? 'day' : 'days'}</span>` : '<span class="dl">Not confirmed</span>'}</div>
 <div class="cbar" title="${dn2} of ${tot} tasks done"><span style="width:${((dn2 / tot) * 100).toFixed(1)}%"></span></div>
 <div class="cact">${off ? `<button type="button" data-on="${co.c}">Add back</button>` : `<label class="date"><span>${ds ? nice(ds) + (co.time && !S.d[co.c] ? ' ' + co.time : '') : 'Set date'}</span><input type="date" value="${ds || ''}" min="${TODAY}" data-d="${co.c}" aria-label="${CODE(co.c)} final date"></label><button type="button" class="x" data-off="${co.c}" aria-label="Not taking ${CODE(co.c)}">✕</button>`}</div></div>`;
       }).join('');
       const today = days[0];
       const rest = days.slice(1);
       const dayHTML = (day, i) => `<section class="day${i >= 6 ? ' more' : ''}"><h3><span>${nice(day.date)}</span><small>${num(day.date) - T0 === 1 ? 'tomorrow' : 'in ' + (num(day.date) - T0) + ' days'}</small></h3>${day.finals.map((co) => `<div class="fd">Final · ${CODE(co.c)}${co.time && !S.d[co.c] ? ' · ' + co.time : ''}</div>`).join('')}${day.tasks.map((t) => row(S, t, base)).join('')}</section>`;
-      root.innerHTML = `<section class="hero">${hero}</section>
+      root.innerHTML = `<style>${RCSS}</style><section class="hero">${hero}</section>
+${DATES.note ? `<p class="dnote">${DATES.note}</p>` : ''}
 <div class="cols"><div class="colA"><h2><span>Your finals</span><span class="per" role="group" aria-label="Tasks a day">${[2, 3, 4, 5].map((n) => `<button type="button" data-n="${n}" aria-pressed="${S.n === n}">${n}</button>`).join('')}<i>a day</i></span></h2>
-<div class="cos">${courses}</div></div><div class="colB">
+<div class="cos">${courses}</div>${due.map((x) => `<p class="ddue"><b>${CODE(x.c)} · ${x.what}</b> ${nice(x.date)} ${x.time}${x.sure ? '' : '. Check it on the course page.'}</p>`).join('')}</div><div class="colB">
 ${today ? `<h2><span>Today · ${nice(TODAY)}</span><span class="cnt">${today.tasks.filter((t) => isDone(S, t)).length}/${today.tasks.length}</span></h2>${today.finals.map((co) => `<div class="fd">Final today · ${CODE(co.c)}${co.time && !S.d[co.c] ? ' · ' + co.time : ''}. Good luck.</div>`).join('')}<div class="today">${today.tasks.map((t) => row(S, t, base)).join('')}</div>` : ''}</div></div>
-${rest.length ? `<h2><span>Coming up</span><span class="cnt">to ${nice(days[days.length - 1].date, false)}</span></h2><div class="days${rest.length > 6 ? ' clip' : ''}" id="days">${rest.map(dayHTML).join('')}</div>${rest.length > 6 ? `<button type="button" class="allb" id="allb">Show all ${rest.length} days</button>` : ''}` : ''}`;
+${rest.length ? `<h2><span>Coming up</span><span class="cnt">to ${nice(days[days.length - 1].date, false)}</span></h2><div class="days${rest.length > 6 ? ' clip' : ''}" id="days">${rest.map(dayHTML).join('')}</div>${rest.length > 6 ? `<button type="button" class="allb" id="allb">Show all ${rest.length} days</button>` : ''}` : ''}
+${run.length ? `<h2 id="runup"><span>Until the first finals</span><span class="cnt">to ${nice(RUN[RUN.length - 1][0], false)}</span></h2><div class="runs">${run.map((r) => runRow(r, base)).join('')}</div><button type="button" class="allb" id="sendplan">Send this plan to a classmate</button>` : ''}`;
+      const sp = root.querySelector('#sendplan'); if (sp) sp.onclick = async () => {
+        const url = location.origin + location.pathname, text = 'A study plan until the first finals, one step a day:';
+        count('share/plan', 'Plan sent to a classmate');
+        try { if (navigator.share) { await navigator.share({ title: document.title, text, url }); return; } } catch (e) { if (e && e.name === 'AbortError') return; }
+        try { await navigator.clipboard.writeText(text + ' ' + url); sp.textContent = 'Link copied'; } catch (e) { sp.textContent = url; }
+      };
       wire(S, root, () => { const t = root.querySelector('.today'); const c = root.querySelector('h2 .cnt'); if (t && c) c.textContent = t.querySelectorAll('.vp-t.on').length + '/' + t.querySelectorAll('.vp-t').length; });
       root.querySelectorAll('[data-n]').forEach((b) => (b.onclick = () => { const s = load(); s.n = +b.dataset.n; save(s); draw(); }));
       root.querySelectorAll('[data-off]').forEach((b) => (b.onclick = () => { const s = load(); s.off[b.dataset.off] = 1; save(s); draw(); }));

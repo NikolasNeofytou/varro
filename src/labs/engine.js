@@ -43,6 +43,7 @@ function fixed(g, clean) { // a fix run (or a check) ended
   else { r.state = 'closed'; r.due = Date.now() + DAY; DUE.gap('g-' + g, gname(g), r.due); }
   gaps[g] = r; gsave();
 }
+const IDS = LAB.acts.map((a) => a[0]); // in study order, for the Next button
 LAB.acts = LAB.acts.concat(Object.keys(LAB.gaps).map((g) => ['g-' + g, LAB.gaps[g].name + ' · Fix', () => ({ title: LAB.gaps[g].name, fix: g, steps: [0, 1, 2].map(() => LAB.gaps[g].drill()), fig: '' })]));
 function gapMenu() {
   const rows = Object.keys(LAB.gaps).filter((g) => gaps[g] && (gaps[g].state === 'open' || dueGap(gaps[g])));
@@ -100,11 +101,11 @@ function run(id, P) {
       const sc = P.exam ? P.exam.parts.reduce((s, [pt, m]) => s + Math.max(0, m - (lost[pt] || 0)), 0) : Math.max(0, N - slips), title = (LAB.acts.find((x) => x[0] === id) || [, id])[1];
       if (P.fix) fixed(P.fix, slips === 0); else { done[id] = sc + '/' + M; save(); DUE.done(id, title, slips === 0); }
       const msg = P.fix ? (slips ? 'Not yet: it stays on your list. The fix comes back with new numbers.' : gaps[P.fix] && gaps[P.fix].state === 'done' ? 'It stuck. Off the list.' : 'Clean. It comes back tomorrow for one check.') : P.exam ? (slips ? 'A mark of that part lost for each step you missed first time. ' + P.exam.parts.map(([pt, m]) => `(${pt}) ${Math.max(0, m - (lost[pt] || 0))}/${m}`).join(' · ') : 'Full marks.') : slips ? 'One point lost per question you missed first time.' : 'Clean. That is full marks.';
-      app.innerHTML = top() + `<div class="card"><div class="fig">${figOf(P, N)}</div>${sheet()}<div class="score">${sc}/${M}</div><p>${msg}</p>${P.fix ? '' : broke(hit)}${playBox()}${DUE.btn()}<button class="next${DUE.btn() ? ' ghost' : ''}" id="nx" type="button">${P.again ? 'Another one, new numbers' : 'Back to menu'}</button></div>`;
+      app.innerHTML = top() + `<div class="card"><div class="fig">${figOf(P, N)}</div>${sheet()}<div class="score">${sc}/${M}</div><p>${msg}</p>${P.fix ? '' : broke(hit)}${playBox()}${NEXT.btn(IDS, done, id, (k) => LAB.acts.find((x) => x[0] === k)[1])}${P.again ? '<button class="next ghost" id="ag" type="button">Another one, new numbers</button>' : ''}</div>`;
       document.getElementById('back').onclick = menu;
       app.querySelectorAll('.broke button').forEach((b) => (b.onclick = () => start(b.dataset.k)));
-      document.getElementById('nx').onclick = () => (P.again ? start(id) : menu());
-      document.getElementById('nx').focus();
+      if (P.again) document.getElementById('ag').onclick = () => start(id);
+      NEXT.wire(start, menu).focus();
       return;
     }
     const s = P.steps[i]; slipped = false;
@@ -186,5 +187,5 @@ function run(id, P) {
 }
 window.LAB_RUN = { start, menu };
 const h = location.hash.slice(1);
-if (h && LAB.acts.some((x) => x[0] === h)) start(h); else menu();
+if (h === 'next' || h === 'again') start(NEXT.open(h, IDS, done)); else if (h && LAB.acts.some((x) => x[0] === h)) start(h); else menu();
 }

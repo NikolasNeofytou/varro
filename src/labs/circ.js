@@ -98,3 +98,37 @@ function isrc(x, y1, y2, lab = '', { down = false, dead = false, hot = false, si
   if (lab) s += txt(x + side * (r + 6), m + 4.5, lab, { a: side < 0 ? 'end' : 'start', size: 12, c: dead ? '#AAA' : hot ? CO : ink });
   return s;
 }
+/* a capacitor, vertical from y1 (top) to y2: two plates and a frosted pane between them that fills with its charge (q from -1 to 1) */
+function cap(x, y1, y2, lab = '', { q = 0, side = 1, hot = false } = {}) {
+  const m = (y1 + y2) / 2, c = hot ? CO : ink;
+  let s = line(x, y1, x, m - 5, { c, w: 1.6 }) + line(x, m + 5, x, y2, { c, w: 1.6 });
+  if (Math.abs(q) > 0.01) s += `<rect x="${N1(x - 15)}" y="${N1(m - 5)}" width="30" height="10" fill="${CO}" fill-opacity="${(0.06 + 0.3 * Math.min(1, Math.abs(q))).toFixed(3)}" filter="url(#gsoft)"/>`;
+  s += line(x - 15, m - 5, x + 15, m - 5, { c: CO, w: 2.6 }) + line(x - 15, m + 5, x + 15, m + 5, { c: CO, w: 2.6 });
+  if (Math.abs(q) > 0.05) s += txt(x - side * 20, q > 0 ? m - 7 : m + 15, '+', { a: side > 0 ? 'end' : 'start', size: 12, c: CO });
+  if (lab) s += txt(x + side * 20, m + 4.5, lab, { a: side > 0 ? 'start' : 'end', size: 12 });
+  return s;
+}
+/* ---- for the exam problems (exam100a.js, exam100b.js) ---- */
+const gnd = (x, y) => line(x - 8, y, x + 8, y, { w: 1.8 }) + line(x - 5, y + 4, x + 5, y + 4, { w: 1.6 }) + line(x - 2, y + 8, x + 2, y + 8, { w: 1.4 });
+/* an open terminal with its name */
+const term = (x, y, lab = '', { a = 'start', dx = 8, dy = 4.5, c = ink } = {}) => `<circle cx="${N1(x)}" cy="${N1(y)}" r="3" fill="#fff" stroke="${ink}" stroke-width="1.4"/>` + (lab ? txt(x + dx, y + dy, lab, { a, size: 12, c }) : '');
+/* dependent sources are diamonds. dvs: a voltage, + at the top; dvh: the same lying flat, + at the right; dis: a current, up */
+const dmd = (x, y, c = ink) => `<path d="M${N1(x)} ${N1(y - 17)}L${N1(x + 15)} ${N1(y)}L${N1(x)} ${N1(y + 17)}L${N1(x - 15)} ${N1(y)}Z" fill="#fff" stroke="${c}" stroke-width="1.7"/>`;
+function dvs(x, y1, y2, lab = '', { side = 1 } = {}) { const m = (y1 + y2) / 2; return line(x, y1, x, m - 17, { w: 1.6 }) + line(x, m + 17, x, y2, { w: 1.6 }) + dmd(x, m) + txt(x, m - 1, '+', { size: 11 }) + txt(x, m + 11, '−', { size: 12 }) + (lab ? txt(x + side * 20, m + 4.5, lab, { a: side > 0 ? 'start' : 'end', size: 12 }) : ''); }
+function dvh(x1, x2, y, lab = '') { const m = (x1 + x2) / 2; return line(x1, y, m - 17, y, { w: 1.6 }) + line(m + 17, y, x2, y, { w: 1.6 }) + `<g transform="rotate(90 ${N1(m)} ${N1(y)})">${dmd(m, y)}</g>` + txt(m - 8, y + 4.5, '−', { size: 12 }) + txt(m + 8, y + 4, '+', { size: 11 }) + (lab ? txt(m, y - 21, lab, { size: 12 }) : ''); }
+function dis(x, y1, y2, lab = '', { side = 1 } = {}) { const m = (y1 + y2) / 2; return line(x, y1, x, m - 17, { w: 1.6 }) + line(x, m + 17, x, y2, { w: 1.6 }) + dmd(x, m) + arr(x, m + 9, x, m - 9, { c: ink, w: 1.8 }) + (lab ? txt(x + side * 20, m + 4.5, lab, { a: side > 0 ? 'start' : 'end', size: 12 }) : ''); }
+/* an op amp: its left edge at x, centre y; − input at y − 12, + input at y + 12, output at (x + 46, y) */
+const opamp = (x, y, lab = '') => `<path d="M${N1(x)} ${N1(y - 27)}L${N1(x)} ${N1(y + 27)}L${N1(x + 46)} ${N1(y)}Z" fill="url(#gpane)" stroke="${ink}" stroke-width="1.7" stroke-linejoin="round"/>` + txt(x + 8, y - 7.5, '−', { size: 13 }) + txt(x + 8, y + 16.5, '+', { size: 12 }) + (lab ? txt(x + 23, y + 4.5, lab, { size: 11, c: '#777' }) : '');
+/* a mesh current: a clockwise turn with its name inside */
+const mesh = (x, y, lab) => `<path d="M${N1(x - 13)} ${N1(y + 7)}A15 15 0 1 1 ${N1(x + 13)} ${N1(y + 7)}" fill="none" stroke="${CO}" stroke-width="1.6"/><path d="M${N1(x + 9)} ${N1(y + 5)}L${N1(x + 17.5)} ${N1(y + 5.5)}L${N1(x + 11)} ${N1(y + 13)}Z" fill="${CO}"/>` + txt(x, y + 4, lab, { size: 12, c: CO, it: true });
+/* a meter: a circle with its letter, vertical from y1 to y2 */
+const meter = (x, y1, y2, L, lab = '', { side = 1 } = {}) => { const m = (y1 + y2) / 2; return line(x, y1, x, m - 13, { w: 1.6 }) + line(x, m + 13, x, y2, { w: 1.6 }) + `<circle cx="${N1(x)}" cy="${N1(m)}" r="13" fill="#fff" stroke="${CO}" stroke-width="2"/>` + txt(x, m + 5, L, { size: 13, c: CO }) + (lab ? txt(x + side * 19, m + 4.5, lab, { a: side > 0 ? 'start' : 'end', size: 12, c: CO }) : ''); };
+/* a number as it is written on a figure, and inside $…$ */
+const nn = (v) => String(+v.toPrecision(4)).replace('-', '−'), nt = (v) => String(+v.toPrecision(4));
+/* true when v prints exactly with d decimals (used to keep fresh numbers clean) */
+const clean = (v, d = 1) => isFinite(v) && Math.abs(v * 10 ** d - Math.round(v * 10 ** d)) < 1e-7;
+/* one typed step. k names the quantity (tools/ece_mock_test.cjs solves the circuit again and compares);
+   a slip that happens to equal the answer with these numbers is dropped */
+const ask = (part, k, q, v, u, o = {}) => ({ part, k, q, ...o, num: { v: Math.abs(v) < 1e-12 ? 0 : v, u, miss: (o.miss || []).filter(([x]) => isFinite(x) && Math.abs(x - v) > Math.max(0.03 * Math.abs(v), 0.007)) } });
+/* one equation step: type the numbers in front of the unknowns (eqn.js) */
+const askEq = (part, k, q, eqn, o = {}) => ({ part, k, q, eqn, ...o });

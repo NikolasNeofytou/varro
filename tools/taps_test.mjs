@@ -62,7 +62,7 @@ const finish = async (f) => {
   }
   return f.evaluate(() => ({ main: [...document.querySelectorAll('#app .next:not(.ghost)')].map((b) => b.textContent), at: location.hash }));
 };
-await Promise.all([['phys-150/labs/projectile-lab.html', /newton-lab/], ['comp-113/labs/loops-lab.html', /functions-lab/], ['math-195/labs/derivative-lab.html', /riemann/]].map(async ([lab, to]) => {
+await Promise.all([['phys-150/labs/projectile-lab.html', /newton-lab/], ['comp-113/labs/loops-lab.html', /functions-lab/], ['math-195/labs/derivative-lab.html', /riemann/], ['ece-100/labs/rlc-lab.html', /ece-100\/labs\/mock-lab/]].map(async ([lab, to]) => {
   const p = await phone(); await p.goto(base + lab + '#next'); await settle(p);
   const seen = []; let one = true, end;
   for (let k = 0; k < 30; k++) {

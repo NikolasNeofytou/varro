@@ -4,16 +4,6 @@
    di_L/dt = v_L/L and dv_C/dt = i_C/C; α against ω0 picks the form; the two constants from x(0) and x'(0).
    Times on screen in ms; α, ω0, ωd and the roots in rad/s (s⁻¹), as the paper asks. */
 const VC = sb('v', 'C'), IC = sb('i', 'C');
-/* a capacitor, vertical from y1 (top) to y2: two plates and a frosted pane between them that fills with its charge (q from -1 to 1) */
-function cap(x, y1, y2, lab = '', { q = 0, side = 1, hot = false } = {}) {
-  const m = (y1 + y2) / 2, c = hot ? CO : ink;
-  let s = line(x, y1, x, m - 5, { c, w: 1.6 }) + line(x, m + 5, x, y2, { c, w: 1.6 });
-  if (Math.abs(q) > 0.01) s += `<rect x="${N1(x - 15)}" y="${N1(m - 5)}" width="30" height="10" fill="${CO}" fill-opacity="${(0.06 + 0.3 * Math.min(1, Math.abs(q))).toFixed(3)}" filter="url(#gsoft)"/>`;
-  s += line(x - 15, m - 5, x + 15, m - 5, { c: CO, w: 2.6 }) + line(x - 15, m + 5, x + 15, m + 5, { c: CO, w: 2.6 });
-  if (Math.abs(q) > 0.05) s += txt(x - side * 20, q > 0 ? m - 7 : m + 15, '+', { a: side > 0 ? 'end' : 'start', size: 12, c: CO });
-  if (lab) s += txt(x + side * 20, m + 4.5, lab, { a: side > 0 ? 'start' : 'end', size: 12 });
-  return s;
-}
 /* natural response from x(0) = x0 with slope x'(0) = d0, for roots from α and ω0 (t in s) */
 function nat(a, w0, x0, d0) {
   const D = a * a - w0 * w0;
@@ -268,8 +258,6 @@ function x2fig(st, F) {
   else s += ind(300, 40, 300, 104, F.L + ' mH', { side: -1 });
   if (st === 'given' || st === 'after') s += arr(316, 56, 316, 88, { c: CO, w: 1.6 }) + txt(322, 76, 'i', { a: 'start', size: 12, c: CO, it: true });
   if (st === 'dc') s += txt(160, 150, 'dc: C open, charged to ' + F.V + ' V through R₁', { size: 12, c: CO });
-  if (st === 'after') s += txt(160, 150, 'series RLC: α = R/2L, ω₀ = 1/√LC', { size: 12, c: CO });
-  if (st === 'peak') s += txt(160, 150, 'i peaks where di/dt = 0', { size: 12, c: CO });
   return svg(s, 360, 162, 'Problem 2: a capacitor switched from a source onto a resistor and an inductor');
 }
 function x2(fresh) {
@@ -279,8 +267,8 @@ function x2(fresh) {
   const vB2 = (a * V0) / wd, tm = Math.PI / wd, vmin = -V0 * Math.exp(-a * tm);
   const F = P;
   const steps = [
-    { use: 'dc', part: 'a', q: 'In position a for a long time. $v_C(0^-)$ =', num: { v: V0, u: 'V', miss: [[0, 'final', 'At dc C is open: no current through $R_1$, so no drop on it, and C has the full source.'], [V0 / 2, 'final', 'No current flows at dc, so $R_1$ takes nothing.']] }, w: 'At dc, C is open.', line: `$v_C(0^-) = ${V0}$ V, $i(0^-) = 0$ (L is not connected)`, gap: 'final', state: 'dc' },
-    { use: 'cont', why: true, part: 'a', q: '$i(0^+)$ =', num: { v: 0, u: 'A', miss: [[V0 / R, 'cont', 'The inductor current cannot jump from 0.']] }, w: '$i_L(0^+) = i_L(0^-) = 0$, and $v_C(0^+) = ' + V0 + '$ V.', line: `$v_C(0^+) = ${V0}$ V, $i(0^+) = 0$`, gap: 'cont', state: 'zero' },
+    { use: 'dc', part: 'a', q: 'In position a for a long time. $v_C(0^-)$ =', num: { v: V0, u: 'V', miss: [[0, 'final', 'At dc C is open: no current through $R_1$, so no drop on it, and C has the full source.'], [V0 / 2, 'final', 'No current flows at dc, so $R_1$ takes nothing.']] }, w: 'At dc, C is open.', line: `$v_C(0^-) = ${V0}$ V, $i(0^-) = 0$ (L is not connected)`, gap: 'final', state: 'given', after: 'dc' },
+    { use: 'cont', why: true, part: 'a', q: '$i(0^+)$ =', num: { v: 0, u: 'A', miss: [[V0 / R, 'cont', 'The inductor current cannot jump from 0.']] }, w: '$i_L(0^+) = i_L(0^-) = 0$, and $v_C(0^+) = ' + V0 + '$ V.', line: `$v_C(0^+) = ${V0}$ V, $i(0^+) = 0$`, gap: 'cont', state: 'given', after: 'zero' },
     { use: 'kvl', part: 'a', q: '$v_L(0^+)$ (+ at the top) =', num: { v: V0, u: 'V', miss: [[0, 'deriv', 'No current in L, but with $i = 0$ nothing drops on R: all of $v_C$ is across L.'], [-V0, 'sign', 'Sign: the current leaves C’s + plate and goes down through L, so the top of L is +.']] }, w: 'KVL: $v_C = Ri + v_L$.', line: `$v_L(0^+) = ${V0} - ${R}(0) = ${V0}$ V`, gap: 'deriv', state: 'zero' },
     { use: 'deriv', why: true, part: 'a', q: '$di/dt(0^+)$ =', num: { v: d0, u: 'A/s', miss: [[V0 * Lh, 'deriv', 'It is $v_L/L$.'], [V0 / L, 'prefix', 'L in henries.']] }, w: '$v_L = L\\,di/dt$. And $dv_C/dt(0^+) = -i/C = 0$.', line: `$\\dfrac{di}{dt}(0^+) = ${V0}/${Lh} = ${f3(d0)}$ A/s, $\\dfrac{dv_C}{dt}(0^+) = 0$`, gap: 'deriv', state: 'zero' },
     { use: 'alpha', why: true, part: 'b', q: '$\\alpha$ =', num: { v: a, u: 's⁻¹', miss: [[R / Lh, 'alpha', 'You left out the 2.'], [1 / (2 * R * Cf), 'alpha', 'That is the parallel formula. In series $\\alpha = R/2L$.'], [(P.R1 + R) / (2 * Lh), 'alpha', '$R_1$ is cut off once the switch leaves a.']] }, w: 'Series: $\\alpha = R/2L$.', line: `$\\alpha = ${R}/(2 \\cdot ${Lh}) = ${a}$ s⁻¹`, gap: 'alpha', state: 'after' },
